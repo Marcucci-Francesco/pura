@@ -40,10 +40,11 @@
     META.groups.list.forEach(g => g.brands.forEach(t => GROUP.set(t, g)));
     const doorName = Object.fromEntries(DOORS.map(d => [d.id, d.name]));
     P = j.p.map((a, rank) => {
-      const p = { code: a[0], name: a[1], brand: a[2], btag: a[3], door: a[4], type: a[5], f: a[6], img: a[7], avoid: a[8], allerg: a[9], generic: a[10], rank };
+      const p = { code: a[0], name: a[1], brand: a[2], btag: a[3], door: a[4], type: a[5], f: a[6], img: a[7], banned: a[8], discussed: a[9], allerg: a[10], generic: a[11], bstate: a[13], rank };
       const t = TYPES[p.type];
       p.hay = ' ' + norm([p.name, p.brand, t && t[1], doorName[p.door], p.generic,
-        p.avoid.map(i => META.rules.avoid[i]).join(' '), p.allerg.map(i => META.rules.allergens[i]).join(' ')].join(' ')) + ' ';
+        p.banned.map(i => META.rules.banned[i][0]).join(' '), p.discussed.map(i => META.rules.discussed[i]).join(' '),
+        p.allerg.map(i => META.rules.allergens[i]).join(' ')].join(' ')) + ' ';
       p.nameN = ' ' + norm(p.name + ' ' + p.brand) + ' ';
       BY.set(p.code, p);
       return p;
@@ -107,8 +108,8 @@
   const doorTile = (d) => `<a class="door" href="#/porta/${d.id}"><span class="door-ico">${svg(d.id)}</span><span><b>${d.name}</b><span class="door-sub">${d.sub}</span><span class="door-count">${num(P.filter(p => p.door === d.id).length)} prodotti</span></span></a>`;
   const legendHTML = () => `
     <div class="legend">
-      <div class="legend-card"><span class="ribbons"><i class="rb red lg"></i></span><h3>Da evitare</h3><p>La marca non è nella nostra lista verificata di marche cruelty-free, oppure il prodotto contiene ingredienti discussi: parabeni come butyl e propylparaben, sostanze che rilasciano formaldeide, triclosan, BHA o microplastiche. Nella scheda trovi sempre il motivo.</p></div>
-      <div class="legend-card"><span class="ribbons"><i class="rb yellow lg"></i></span><h3>In bilico</h3><p>La marca è certificata cruelty-free, ma appartiene a un gruppo che non è certificato per tutte le sue marche (per esempio Dove, del gruppo Unilever). Comprandola, una parte va comunque al gruppo.</p></div>
+      <div class="legend-card"><span class="ribbons"><i class="rb red lg"></i></span><h3>Da evitare</h3><p>Solo quando è provato: la marca compare nelle liste pubbliche di chi fa test sugli animali (PETA, Cruelty-Free Kitty), oppure il prodotto contiene un ingrediente vietato nei cosmetici dall'Unione Europea. Nella scheda trovi sempre il motivo e la fonte.</p></div>
+      <div class="legend-card"><span class="ribbons"><i class="rb yellow lg"></i></span><h3>In bilico</h3><p>Non si può verificare: la marca non compare in nessuna lista pubblica, mancano gli ingredienti, ci sono ingredienti discussi ma ammessi entro certi limiti (es. alcuni parabeni, triclosan, microplastiche), oppure la marca è cruelty-free ma appartiene a un gruppo non certificato.</p></div>
       <div class="legend-card"><span class="ribbons"><i class="rb green lg"></i></span><h3>Scelta giusta</h3><p>Marca certificata cruelty-free (Leaping Bunny o PETA) e nessuno degli ingredienti discussi nella composizione.</p></div>
       <div class="legend-card"><span class="ribbons"><i class="rb blue lg"></i></span><h3>Ipoallergenico</h3><p>Senza profumo, senza i 26 allergeni che l'UE obbliga a dichiarare e senza i conservanti MI e MCI. Nessun prodotto è anallergico al 100%: se hai un'allergia specifica controlla sempre l'etichetta.</p></div>
     </div>`;
@@ -169,8 +170,10 @@
     return (BRANDS_ALL = [...m.values()].sort((a, b) => b.n - a.n));
   }
   function brandRow(b) {
-    const cf = CF.get(b.tag), g = GROUP.get(b.tag);
-    return `<a class="brand" href="#/marca/${esc(b.tag)}"><span><b>${esc(cf ? cf.name : b.name)}</b><small>${num(b.n)} prodotti${cf ? ' · ' + esc(cf.cert) : ''}</small></span><span class="ribbons" style="position:static">${cf ? (g ? '<i class="rb yellow"></i>' : '') + '<i class="rb green"></i>' : '<i class="rb red"></i>'}</span></a>`;
+    const cf = CF.get(b.tag), g = GROUP.get(b.tag), t = !cf && META.testers[b.tag];
+    const note = cf ? ' · ' + esc(cf.cert) : t ? ' · fa test (' + esc(t[1]) + ')' : ' · non verificata';
+    const marks = cf ? (g ? '<i class="rb yellow"></i>' : '') + '<i class="rb green"></i>' : t ? '<i class="rb red"></i>' : '<i class="rb yellow"></i>';
+    return `<a class="brand" href="#/marca/${esc(b.tag)}"><span><b>${esc(cf ? cf.name : b.name)}</b><small>${num(b.n)} prodotti${note}</small></span><span class="ribbons" style="position:static">${marks}</span></a>`;
   }
   function viewBrands() {
     const all = allBrands();
@@ -196,12 +199,12 @@
   }
 
   function viewBrand(tag) {
-    const cf = CF.get(tag), g = GROUP.get(tag);
+    const cf = CF.get(tag), g = GROUP.get(tag), tst = !cf && META.testers[tag];
     const items = P.filter(p => p.btag === tag);
     const title = cf ? cf.name : (items[0] ? items[0].brand.split(',')[0] : tag.replace(/-/g, ' '));
     main.innerHTML = `
       <section class="hero"><p class="eyebrow">Marca</p><h1 class="h1">${esc(title)}</h1>
-        <p class="lead">${cf ? `Cruelty-free certificata <b>${esc(cf.cert)}</b> · <a href="${esc(cf.url)}" target="_blank" rel="noopener" style="text-decoration:underline">fonte</a>` : 'Questa marca non è nella nostra lista verificata di marche cruelty-free.'}
+        <p class="lead">${cf ? `Cruelty-free certificata <b>${esc(cf.cert)}</b> · <a href="${esc(cf.url)}" target="_blank" rel="noopener" style="text-decoration:underline">fonte</a>` : tst ? `Compare nella lista <b>${esc(tst[1])}</b> delle aziende che fanno test sugli animali · <a href="${esc(tst[2])}" target="_blank" rel="noopener" style="text-decoration:underline">fonte</a>` : 'Non compare in nessuna delle liste pubbliche che abbiamo consultato (né cruelty-free, né di chi fa test): per questo è in bilico.'}
         ${g ? `<br>Appartiene al gruppo <b>${esc(g.group)}</b>, non certificato cruelty-free per tutte le sue marche · <a href="${esc(g.url)}" target="_blank" rel="noopener" style="text-decoration:underline">fonte</a>` : ''}</p></section>
       <section class="section" style="margin-top:24px"><div id="list"></div></section>`;
     showList($('#list'), items);
@@ -210,12 +213,13 @@
   async function viewLegend() {
     main.innerHTML = `
       <section class="hero"><p class="eyebrow">Guida</p><h1 class="h1">Come leggere<br>i segnalibri</h1>
-        <p class="lead">Un prodotto può avere più segnalibri insieme: per esempio giallo e verde, oppure rosso e blu.</p></section>
+        <p class="lead">Rosso solo quando è provato, giallo quando non si può verificare. Un prodotto può avere più segnalibri insieme: per esempio giallo e verde, oppure rosso e blu.</p></section>
       <section class="section">${legendHTML()}</section>
       <section class="section"><div class="block">
         <h3>Da dove vengono i dati</h3>
         <p>Foto, ingredienti, categorie e negozi vengono da <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener" style="text-decoration:underline">Open Beauty Facts</a> e <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener" style="text-decoration:underline">Open Products Facts</a>, database aperti e collaborativi: alcuni prodotti possono avere dati incompleti. Il catalogo si aggiorna da solo ogni notte. Quando un prodotto non ha una categoria, il tipo viene stimato dal nome; quando non ha ingredienti, li prendiamo da un prodotto identico (stessa marca e stesso nome), e lo scriviamo nella scheda.</p>
-        <p style="margin-top:10px">Le marche cruelty-free e i gruppi sono verificati a mano su fonti dei certificatori o delle marche (ultimo controllo ${esc(META.brands.checked)}). Una marca assente dalla lista non vuol dire per forza che faccia test sugli animali: vuol dire che non l'abbiamo ancora verificata.</p>
+        <p style="margin-top:10px"><b>Test sugli animali.</b> Marche cruelty-free: certificazioni Leaping Bunny e PETA. Marche che fanno test: lista PETA <a href="https://crueltyfree.peta.org/companies-do-test/" target="_blank" rel="noopener" style="text-decoration:underline">Companies That Do Test</a> e lista <a href="https://www.crueltyfreekitty.com/companies-that-test-on-animals/" target="_blank" rel="noopener" style="text-decoration:underline">Cruelty-Free Kitty</a>. Ultimo controllo ${esc(META.testers_checked)}. Una marca che non compare in nessuna lista è gialla: non vuol dire che faccia test, vuol dire che non si può verificare.</p>
+        <p style="margin-top:10px"><b>Ingredienti.</b> Rosso solo per quelli vietati nei cosmetici dal diritto UE (Regolamenti 358/2014, 2017/1410, 2021/1902 e altri, con il link nella scheda). Giallo per quelli ammessi con limiti o in revisione scientifica (comitato SCCS della Commissione Europea): la concentrazione non è scritta in etichetta, quindi non si può verificare se il prodotto li supera.</p>
       </div></section>
       <section class="section" id="reportSec"></section>`;
     try {
@@ -285,15 +289,18 @@
   }
 
   function reasonsHTML(p) {
-    const out = [], cf = CF.get(p.btag) || null, g = cf ? GROUP.get(p.btag) : null;
-    if (cf) out.push(`<li class="g">Marca cruelty-free certificata ${esc(cf.cert)} · <a href="${esc(cf.url)}" target="_blank" rel="noopener">fonte</a></li>`);
-    else if (p.brand) out.push('<li class="r">La marca non è nella lista verificata di marche cruelty-free (Leaping Bunny o PETA).</li>');
-    else out.push('<li class="n">Marca non indicata nel database: non possiamo verificare i test sugli animali.</li>');
+    const out = [], cf = CF.get(p.btag) || null, g = cf ? GROUP.get(p.btag) : null, t = META.testers[p.btag];
+    if (p.bstate === 'c') out.push(`<li class="g">Marca cruelty-free certificata ${esc(cf.cert)} · <a href="${esc(cf.url)}" target="_blank" rel="noopener">fonte</a></li>`);
+    else if (p.bstate === 't' && t) out.push(`<li class="r">${esc(t[0])} compare nella lista ${esc(t[1])} delle aziende che fanno test sugli animali · <a href="${esc(t[2])}" target="_blank" rel="noopener">fonte</a></li>`);
+    else if (p.bstate === 'u') out.push('<li class="y">Test sugli animali non verificabile: la marca non compare nelle liste pubbliche che abbiamo consultato (né cruelty-free, né di chi fa test).</li>');
+    else out.push('<li class="y">Marca non indicata nel database: non possiamo verificare i test sugli animali.</li>');
     if (g) out.push(`<li class="y">Appartiene al gruppo ${esc(g.group)}, che non è certificato cruelty-free per tutte le sue marche · <a href="${esc(g.url)}" target="_blank" rel="noopener">fonte</a></li>`);
-    if (!is(p, 'known')) out.push('<li class="n">Ingredienti non disponibili: non possiamo valutare la composizione.</li>');
+    if (!is(p, 'known')) out.push('<li class="y">Ingredienti non disponibili: non possiamo verificare se è dannoso.</li>');
     else {
-      if (p.avoid.length) out.push(`<li class="r">Contiene ingredienti discussi: ${p.avoid.map(i => esc(META.rules.avoid[i])).join(', ')}.</li>`);
-      else out.push('<li class="g">Nessuno degli ingredienti discussi che controlliamo.</li>');
+      p.banned.forEach(i => { const r = META.rules.banned[i]; out.push(`<li class="r">Contiene ${esc(r[0])} · <a href="${esc(r[1])}" target="_blank" rel="noopener">fonte</a></li>`); });
+      if (p.banned.length) out.push('<li class="n">La composizione nel database potrebbe essere precedente al divieto: controlla l\'etichetta del prodotto che hai in mano.</li>');
+      if (p.discussed.length) out.push(`<li class="y">Ingredienti discussi ma ammessi entro certi limiti: ${p.discussed.map(i => esc(META.rules.discussed[i])).join('; ')}.</li>`);
+      if (!p.banned.length && !p.discussed.length) out.push('<li class="g">Nessun ingrediente vietato o discusso tra quelli che controlliamo.</li>');
       const al = p.allerg.map(i => META.rules.allergens[i]);
       if (al.length) out.push(`<li class="n">Non ipoallergenico, contiene: ${al.slice(0, 8).map(esc).join(', ')}${al.length > 8 ? ` e altri ${al.length - 8}` : ''}.</li>`);
       else out.push('<li class="b">Senza profumo, senza i 26 allergeni UE e senza MI/MCI.</li>');
@@ -362,7 +369,7 @@
     $('#descBlock').innerHTML = `<h3>Descrizione</h3><p>${desc ? esc(desc) : `${esc(t ? t.name : 'Prodotto')}${p.brand ? ' di ' + esc(p.brand) : ''}${d && d.q ? ', formato ' + esc(d.q) : ''}.`}</p>${desc ? '' : '<p class="source" style="margin-top:6px">Descrizione ricavata dal tipo di prodotto: il database non ne ha una.</p>'}`;
     const inci = (d && d.i) || [];
     $('#inciBlock').innerHTML = `<h3>Composizione</h3>${inci.length ? `<div class="inci">${inci.map(i => `<span class="${i[1] || ''}">${esc(i[0])}</span>`).join('')}</div>
-      <p class="source" style="margin-top:12px"><span style="color:#c4261d;font-weight:600">Rosso</span> = ingrediente discusso · <span style="color:#0058b8;font-weight:600">Blu</span> = allergene comune${d.bw ? ` · Ingredienti presi da un prodotto identico (stessa marca e stesso nome, codice ${esc(d.bw)})` : ''}</p>`
+      <p class="source" style="margin-top:12px"><span style="color:#c4261d;font-weight:600">Rosso</span> = vietato nell'UE · <span style="color:#8a6a00;font-weight:600">Giallo</span> = discusso · <span style="color:#0058b8;font-weight:600">Blu</span> = allergene comune${d.bw ? ` · Ingredienti presi da un prodotto identico (stessa marca e stesso nome, codice ${esc(d.bw)})` : ''}</p>`
       : '<p class="muted">Ingredienti non disponibili nel database.</p>'}`;
     $('#storeBlock').innerHTML = `<h3>Dove trovarlo</h3>${storesHTML(p, d)}`;
     const src = (d && d.s) || (p.img && p.img[0]) || 'b';

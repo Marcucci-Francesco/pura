@@ -199,6 +199,12 @@ def download(key):
 RULES = load("rules.json")
 BRANDS = load("brands.json")
 GROUPS = load("groups.json")
+TESTERS = load("testers.json")
+TEST = {t: b for b in TESTERS["list"] for t in b["tags"]}
+# Tipi di prodotto che restano sulla pelle (niente risciacquo): servono per i divieti "solo leave-on"
+LEAVE_ON = {"Crema viso", "Crema corpo", "Crema mani", "Deodorante", "Antitraspirante", "Protezione solare",
+            "Balsamo labbra", "Trucco labbra", "Trucco occhi", "Trucco viso", "Trucco", "Styling capelli",
+            "Cura del viso", "Cura del corpo"}
 STORES = load("stores.json")
 CF = {t: b for b in BRANDS["list"] for t in b["tags"]}
 GROUP_OF = {t: g for g in GROUPS["list"] for t in g["brands"]}
@@ -240,7 +246,8 @@ def pretty_tag(t):
     return strip_prefix(t).replace("-", " ").capitalize()
 
 
-def classify(ing_text, ing_tags):
+def classify(ing_text, ing_tags, leave_on):
+    """Restituisce: ingredienti noti?, vietati[], discussi[], allergeni[], lista INCI con colori."""
     display = split_ingredients(ing_text) if ing_text else [pretty_tag(t) for t in ing_tags]
     pool = set()
     for s in display:
@@ -250,20 +257,29 @@ def classify(ing_text, ing_tags):
     for t in ing_tags:
         pool.add(norm(strip_prefix(t)))
     pool.discard("")
-    avoid, allerg = set(), set()
+    banned_rules = [r for r in RULES["banned"] if leave_on or not r.get("leave_on_only")]
+    idx_banned = [RULES["banned"].index(r) for r in banned_rules]
+
+    def hit(ing):
+        b = best_rule(ing, banned_rules)
+        return (idx_banned[b] if b is not None else None,
+                best_rule(ing, RULES["discussed"]), best_rule(ing, RULES["allergens"]))
+
+    banned, discussed, allerg = set(), set(), set()
     for ing in pool:
-        a = best_rule(ing, RULES["avoid"])
-        if a is not None:
-            avoid.add(a)
-        b = best_rule(ing, RULES["allergens"])
+        b, d, a = hit(ing)
         if b is not None:
-            allerg.add(b)
+            banned.add(b)
+        elif d is not None:
+            discussed.add(d)
+        if a is not None:
+            allerg.add(a)
     inci = []
     for s in display:
-        n = norm(s)
-        cls = "r" if best_rule(n, RULES["avoid"]) is not None else "b" if best_rule(n, RULES["allergens"]) is not None else ""
+        b, d, a = hit(norm(s))
+        cls = "r" if b is not None else "y" if d is not None else "b" if a is not None else ""
         inci.append([s, cls] if cls else [s])
-    return bool(pool), sorted(avoid), sorted(allerg), inci
+    return bool(pool), sorted(banned), sorted(discussed), sorted(allerg), inci
 
 
 # ---------------------------------------------------------------- lettura prodotti
@@ -404,17 +420,24 @@ def main():
 
     # Segnalibri (la marca principale è quella certificata, se c'è: es. "Unilever, Dove" -> dove)
     for pr in products.values():
-        main_tag = next((t for t in pr["btags"] if t in CF), None)
+        # Marca principale: prima quella certificata, poi quella che testa, poi la prima indicata
+        main_tag = next((t for t in pr["btags"] if t in CF), None) or next((t for t in pr["btags"] if t in TEST), None)
         if main_tag:
             pr["btags"] = [main_tag] + [t for t in pr["btags"] if t != main_tag]
-        known, avoid, allerg, inci = classify(pr["ing_text"], pr["ing_tags"])
+        leave_on = pr["type"] is not None and TYPES[pr["type"]][1] in LEAVE_ON
+        known, banned, discussed, allerg, inci = classify(pr["ing_text"], pr["ing_tags"], leave_on)
         brand = next((CF[t] for t in pr["btags"] if t in CF), None)
+        tester = None if brand else next((TEST[t] for t in pr["btags"] if t in TEST), None)
         group = next((GROUP_OF[t] for t in pr["btags"] if t in GROUP_OF), None) if brand else None
-        red = (bool(pr["brands"]) and not brand) or bool(avoid)
-        green = bool(brand) and known and not avoid
+        bstate = "c" if brand else "t" if tester else "u" if pr["brands"] else "n"
+        # ROSSO solo se provato: marca nelle liste di chi testa, oppure ingrediente vietato nell'UE
+        red = bool(tester) or bool(banned)
+        green = bool(brand) and known and not banned and not discussed
         blue = known and not allerg
-        yellow = bool(group)
-        pr.update(known=known, avoid=avoid, allerg=allerg, inci=inci, cf=brand, group=group,
+        # GIALLO: tutto ciò che non si può verificare (se non è già rosso)
+        yellow = not red and (bstate in ("u", "n") or bool(group) or bool(discussed) or not known)
+        pr.update(known=known, banned=banned, discussed=discussed, allerg=allerg, inci=inci, cf=brand, group=group,
+                  bstate=bstate,
                   flags=(1 if red else 0) | (2 if green else 0) | (4 if blue else 0) | (8 if yellow else 0)
                   | (16 if known else 0) | (32 if pr["inferred"] else 0) | (64 if pr["borrowed"] else 0))
 
@@ -426,8 +449,8 @@ def main():
     for pr in order:
         index.append([pr["code"], pr["name"], pr["brands"], pr["btags"][0] if pr["btags"] else "",
                       pr["door"], -1 if pr["type"] is None else pr["type"], pr["flags"],
-                      (pr["src"] + ":" + pr["img"]) if pr["img"] else "", pr["avoid"], pr["allerg"],
-                      pr["generic"][:90] if len(pr["generic"]) <= 90 else "", 1 if pr["stores"] else 0])
+                      (pr["src"] + ":" + pr["img"]) if pr["img"] else "", pr["banned"], pr["discussed"], pr["allerg"],
+                      pr["generic"][:90] if len(pr["generic"]) <= 90 else "", 1 if pr["stores"] else 0, pr["bstate"]])
 
     # Schede complete divise in 100 file (per codice)
     shards = collections.defaultdict(dict)
@@ -449,7 +472,11 @@ def main():
         "count": len(index),
         "doors": [{"id": d, "name": n, "sub": s} for d, n, s in DOORS],
         "types": [[t[0], t[1], t[2]] for t in TYPES],
-        "rules": {"avoid": [r["label"] for r in RULES["avoid"]], "allergens": [r["label"] for r in RULES["allergens"]]},
+        "rules": {"banned": [[r["label"], r["url"]] for r in RULES["banned"]],
+                  "discussed": [r["label"] for r in RULES["discussed"]],
+                  "allergens": [r["label"] for r in RULES["allergens"]], "checked": RULES.get("checked", "")},
+        "testers": {t: [b["name"], b["source"], b["url"]] for b in TESTERS["list"] for t in b["tags"]},
+        "testers_checked": TESTERS["checked"],
         "brands": BRANDS, "groups": GROUPS, "stores": STORES["list"],
         "images": {k: v[2] for k, v in SOURCES.items()},
         "product_url": {"b": "https://world.openbeautyfacts.org/product/", "p": "https://world.openproductsfacts.org/product/"},
@@ -470,7 +497,7 @@ def main():
     bcount = collections.Counter()
     bname = {}
     for pr in order:
-        if pr["btags"] and not any(t in CF for t in pr["btags"]):
+        if pr["bstate"] == "u":
             bcount[pr["btags"][0]] += 1
             bname.setdefault(pr["btags"][0], pr["brands"].split(",")[0])
     per_door = collections.Counter(pr["door"] for pr in order)
