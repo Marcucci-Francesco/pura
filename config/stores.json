@@ -1,0 +1,13 @@
+{
+  "_nota": "Catene per i bottoni 'Cerca su…'. Il bottone apre una ricerca Google limitata al sito della catena: non garantisce che il prodotto ci sia.",
+  "list": [
+    { "name": "Esselunga", "site": "esselunga.it", "doors": ["viso", "corpo", "capelli", "trucco", "orale", "casa"] },
+    { "name": "Coop", "site": "coopshop.it", "doors": ["viso", "corpo", "capelli", "orale", "casa"] },
+    { "name": "Carrefour", "site": "carrefour.it", "doors": ["viso", "corpo", "capelli", "trucco", "orale", "casa"] },
+    { "name": "Conad", "site": "conad.it", "doors": ["viso", "corpo", "capelli", "orale", "casa"] },
+    { "name": "Tigotà", "site": "tigota.it", "doors": ["viso", "corpo", "capelli", "trucco", "orale", "casa"] },
+    { "name": "Acqua & Sapone", "site": "acquaesapone.it", "doors": ["viso", "corpo", "capelli", "trucco", "orale", "casa"] },
+    { "name": "Douglas", "site": "douglas.it", "doors": ["viso", "corpo", "capelli", "trucco"] },
+    { "name": "Sephora", "site": "sephora.it", "doors": ["viso", "corpo", "capelli", "trucco"] }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "_nota": "avoid = segnalibro rosso; allergens = se presenti il prodotto NON e ipoallergenico (blu)",
+  "avoid": [
+    {
+      "label": "Butylparaben (parabene)",
+      "match": [
+        "butylparaben",
+        "butyl paraben",
+        "isobutylparaben"
+      ]
+    },
+    {
+      "label": "Propylparaben (parabene)",
+      "match": [
+        "propylparaben",
+        "propyl paraben",
+        "isopropylparaben"
+      ]
+    },
+    {
+      "label": "DMDM hydantoin (rilascia formaldeide)",
+      "match": [
+        "dmdm hydantoin"
+      ]
+    },
+    {
+      "label": "Imidazolidinyl urea (rilascia formaldeide)",
+      "match": [
+        "imidazolidinyl urea"
+      ]
+    },
+    {
+      "label": "Diazolidinyl urea (rilascia formaldeide)",
+      "match": [
+        "diazolidinyl urea"
+      ]
+    },
+    {
+      "label": "Quaternium-15 (rilascia formaldeide)",
+      "match": [
+        "quaternium 15"
+      ]
+    },
+    {
+      "label": "Bronopol (rilascia formaldeide)",
+      "match": [
+        "bronopol",
+        "2 bromo 2 nitropropane 1 3 diol"
+      ]
+    },
+    {
+      "label": "Sodium hydroxymethylglycinate (rilascia formaldeide)",
+      "match": [
+        "sodium hydroxymethylglycinate"
+      ]
+    },
+    {
+      "label": "Formaldeide",
+      "match": [
+        "formaldehyde",
+        "formaldeide"
+      ]
+    },
+    {
+      "label": "Triclosan",
+      "match": [
+        "triclosan"
+      ]
+    },
+    {
+      "label": "BHA",
+      "match": [
+        "bha",
+        "butylated hydroxyanisole"
+      ]
+    },
+    {
+      "label": "Microplastica: polyethylene",
+      "match": [
+        "polyethylene"
+      ],
+      "exclude": [
+        "glycol"
+      ]
+    },
+    {
+      "label": "Microplastica: nylon",
+      "match": [
+        "nylon 6",
+        "nylon 12",
+        "nylon 66"
+      ]
+    },
+    {
+      "label": "Microplastica: acrylates copolymer",
+      "match": [
+        "acrylates copolymer",
+        "acrylates crosspolymer"
+      ]
+    },
+    {
+      "label": "Microplastica: PMMA",
+      "match": [
+        "polymethyl methacrylate",
+        "polymethylmethacrylate"
+      ]
+    }
+  ],
+  "allergens": [
+    {
+      "label": "Profumo (parfum)",
+      "match": [
+        "parfum",
+        "fragrance",
+        "perfume",
+        "profumo",
+        "allergenic fragrances"
+      ]
+    },
+    {
+      "label": "Amyl cinnamal",
+      "match": [
+        "amyl cinnamal"
+      ]
+    },
+    {
+      "label": "Amylcinnamyl alcohol",
+      "match": [
+        "amylcinnamyl alcohol",
+        "amylcinnamyl"
+      ]
+    },
+    {
+      "label": "Anise alcohol",
+      "match": [
+        "anise alcohol",
+        "anisyl alcohol"
+      ]
+    },
+    {
+      "label": "Benzyl alcohol",
+      "match": [
+        "benzyl alcohol"
+      ]
+    },
+    {
+      "label": "Benzyl benzoate",
+      "match": [
+        "benzyl benzoate"
+      ]
+    },
+    {
+      "label": "Benzyl cinnamate",
+      "match": [
+        "benzyl cinnamate"
+      ]
+    },
+    {
+      "label": "Benzyl salicylate",
+      "match": [
+        "benzyl salicylate"
+      ]
+    },
+    {
+      "label": "Cinnamal",
+      "match": [
+        "cinnamal"
+      ]
+    },
+    {
+      "label": "Cinnamyl alcohol",
+      "match": [
+        "cinnamyl alcohol"
+      ]
+    },
+    {
+      "label": "Citral",
+      "match": [
+        "citral"
+      ]
+    },
+    {
+      "label": "Citronellol",
+      "match": [
+        "citronellol"
+      ]
+    },
+    {
+      "label": "Coumarin",
+      "match": [
+        "coumarin"
+      ]
+    },
+    {
+      "label": "Eugenol",
+      "match": [
+        "eugenol"
+      ]
+    },
+    {
+      "label": "Farnesol",
+      "match": [
+        "farnesol"
+      ]
+    },
+    {
+      "label": "Geraniol",
+      "match": [
+        "geraniol"
+      ]
+    },
+    {
+      "label": "Hexyl cinnamal",
+      "match": [
+        "hexyl cinnamal"
+      ]
+    },
+    {
+      "label": "Hydroxycitronellal",
+      "match": [
+        "hydroxycitronellal"
+      ]
+    },
+    {
+      "label": "Lyral",
+      "match": [
+        "hydroxyisohexyl 3 cyclohexene carboxaldehyde",
+        "lyral"
+      ]
+    },
+    {
+      "label": "Isoeugenol",
+      "match": [
+        "isoeugenol"
+      ]
+    },
+    {
+      "label": "Lilial",
+      "match": [
+        "butylphenyl methylpropional",
+        "lilial"
+      ]
+    },
+    {
+      "label": "Limonene",
+      "match": [
+        "limonene",
+        "d limonene"
+      ]
+    },
+    {
+      "label": "Linalool",
+      "match": [
+        "linalool"
+      ]
+    },
+    {
+      "label": "Methyl 2-octynoate",
+      "match": [
+        "methyl 2 octynoate"
+      ]
+    },
+    {
+      "label": "Alpha-isomethyl ionone",
+      "match": [
+        "alpha isomethyl ionone"
+      ]
+    },
+    {
+      "label": "Muschio di quercia",
+      "match": [
+        "evernia prunastri"
+      ]
+    },
+    {
+      "label": "Muschio d'albero",
+      "match": [
+        "evernia furfuracea"
+      ]
+    },
+    {
+      "label": "Methylisothiazolinone (MI)",
+      "match": [
+        "methylisothiazolinone"
+      ]
+    },
+    {
+      "label": "Methylchloroisothiazolinone (MCI)",
+      "match": [
+        "methylchloroisothiazolinone"
+      ]
+    }
+  ]
+}

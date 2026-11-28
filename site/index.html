@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pura</title>
+  <meta name="description" content="Prodotti beauty, cura della persona e casa: scopri cosa evitare e le alternative cruelty-free.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pura">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+  <!-- Barra in alto (vetro) -->
+  <header class="topbar glass">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Apri il menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="logo" href="#/" aria-label="Pura, home">Pura</a>
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="q" type="search" placeholder="Cerca prodotti, marche, ingredienti…" autocomplete="off" enterkeyhint="search">
+      <span class="search-spinner" id="searchSpinner" hidden></span>
+      <button class="search-clear" id="qClear" type="button" aria-label="Cancella ricerca" hidden>
+        <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+    </label>
+  </header>
+
+  <div class="layout">
+    <!-- Menu laterale (desktop) / a scomparsa (iPhone, tablet) -->
+    <nav class="sidebar glass" id="sidebar" aria-label="Menu principale">
+      <div class="nav-group">
+        <a href="#/" data-nav="home" class="nav-item"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span>Home</a>
+      </div>
+      <p class="nav-title">Le porte</p>
+      <div class="nav-group" id="navDoors"></div>
+      <p class="nav-title">Esplora</p>
+      <div class="nav-group">
+        <a href="#/marche" data-nav="marche" class="nav-item"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z"/></svg></span>Marche</a>
+        <a href="#/bollini" data-nav="bollini" class="nav-item"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg></span>Come leggere i bollini</a>
+      </div>
+      <p class="nav-title">Per te</p>
+      <div class="nav-group">
+        <a class="nav-item is-soon" aria-disabled="true"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>Il mio angolo di benessere<span class="soon">Presto</span></a>
+      </div>
+      <p class="nav-foot">Dati: <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a> e <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener">Open Products Facts</a>, licenza ODbL. Foto CC BY-SA. <span id="updated"></span></p>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+
+  <!-- Scheda prodotto -->
+  <div class="sheet-wrap" id="sheetWrap" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <article class="sheet glass-strong" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></article>
+  </div>
+
+  <script src="app.js?v=7"></script>
+</body>
+</html>

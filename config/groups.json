@@ -1,0 +1,12 @@
+{
+  "_nota": "Segnalibro GIALLO: marca cruelty-free che appartiene a un gruppo non certificato cruelty-free per tutte le sue marche. Solo con fonte.",
+  "checked": "28/11/2026",
+  "list": [
+    { "group": "L'Oréal", "brands": ["garnier"], "url": "https://en.wikipedia.org/wiki/Garnier" },
+    { "group": "Unilever", "brands": ["dove"], "url": "https://en.wikipedia.org/wiki/Dove_(brand)" },
+    { "group": "Procter & Gamble", "brands": ["herbal-essences", "aussie"], "url": "https://us.pg.com/cruelty-free/achievements/" },
+    { "group": "SC Johnson", "brands": ["ecover", "method"], "url": "https://www.ethicalconsumer.org/home-garden/boycotting-ecover-method" },
+    { "group": "Edgewell Personal Care", "brands": ["bulldog"], "url": "https://www.cosmeticsbusiness.com/edgewell-personal-care-acquires-bulldog-skincare-122609" },
+    { "group": "Puig", "brands": ["charlotte-tilbury"], "url": "https://fashionunited.com/news/business/puig-increases-its-stake-in-charlotte-tilbury-as-it-heads-towards-its-next-results-presentation/2026072073655" }
+  ]
+}

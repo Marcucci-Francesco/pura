@@ -1,0 +1,9 @@
+# Il catalogo viene costruito da GitHub ogni notte: non serve salvarlo nel progetto
+site/data/
+cache/
+.DS_Store
+.claude/
+__pycache__/
+
+# Note di lavoro: restano solo sul Mac
+HANDOFF.md

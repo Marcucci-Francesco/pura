@@ -1,0 +1,112 @@
+{
+  "_nota": "Marche cruelty-free verificate a mano. Entra solo una marca con fonte verificabile. Aggiornare la data checked a ogni controllo.",
+  "checked": "28/11/2026",
+  "list": [
+    {
+      "name": "Garnier",
+      "tags": [
+        "garnier"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://www.garnierusa.com/about-garnier/greener-beauty/cruelty-free"
+    },
+    {
+      "name": "Dr. Bronner's",
+      "tags": [
+        "dr-bronner-s",
+        "dr-bronners"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://drbronner.gorgias.help/en-US/leaping-bunny-445954"
+    },
+    {
+      "name": "e.l.f. Cosmetics",
+      "tags": [
+        "e-l-f",
+        "elf"
+      ],
+      "cert": "Leaping Bunny · PETA",
+      "url": "https://www.elfcosmetics.com/elf-cares/furry-friends"
+    },
+    {
+      "name": "Ecover",
+      "tags": [
+        "ecover"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://ecover.com/?p=12100"
+    },
+    {
+      "name": "Method",
+      "tags": [
+        "method"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://www.which.co.uk/reviews/shopping-sustainably/article/green-brands/green-brands-method-agvGZ8Q00Q1b"
+    },
+    {
+      "name": "Faith in Nature",
+      "tags": [
+        "faith-in-nature"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://www.ethicalsuperstore.com/tags/certified-cruelty-free?page=2"
+    },
+    {
+      "name": "Bulldog",
+      "tags": [
+        "bulldog"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://www.ethicalsuperstore.com/tags/certified-cruelty-free?page=2"
+    },
+    {
+      "name": "Charlotte Tilbury",
+      "tags": [
+        "charlotte-tilbury"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://news.yahoo.com/veganuary-cruelty-free-beauty-brands-142112136.html"
+    },
+    {
+      "name": "Herbal Essences",
+      "tags": [
+        "herbal-essences"
+      ],
+      "cert": "PETA",
+      "url": "https://www.peta.org/news/herbal-essences-beauty-without-bunnies/"
+    },
+    {
+      "name": "Aussie",
+      "tags": [
+        "aussie"
+      ],
+      "cert": "PETA",
+      "url": "https://www.peta.org/news/aussie-hair-care-cruelty-free/"
+    },
+    {
+      "name": "Dove",
+      "tags": [
+        "dove"
+      ],
+      "cert": "PETA",
+      "url": "https://plantbasednews.org/?p=281434"
+    },
+    {
+      "name": "Essence",
+      "tags": [
+        "essence"
+      ],
+      "cert": "PETA",
+      "url": "https://essence.eu/en-qa/about-essence/essence-cares/animal-welfare"
+    },
+    {
+      "name": "Catrice",
+      "tags": [
+        "catrice"
+      ],
+      "cert": "PETA",
+      "url": "https://catrice.eu/en-de/catrice-cares"
+    }
+  ]
+}

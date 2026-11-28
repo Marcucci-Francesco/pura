@@ -1,0 +1,406 @@
+/* Pura · logica dell'app (JavaScript semplice, nessuna libreria).
+   I dati arrivano da data/index.json, rigenerato ogni notte da build_catalog.py. */
+(() => {
+  'use strict';
+
+  const SEARCH_DELAY = 1000; // 1 secondo dopo l'ultima lettera
+  const STEP = 48;           // prodotti mostrati per volta
+
+  /* ---------- Icone ---------- */
+  const I = {
+    viso: '<circle cx="12" cy="12" r="8"/><path d="M9.2 10h.01M14.8 10h.01M9 14.5c1.7 1.4 4.3 1.4 6 0"/>',
+    corpo: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    capelli: '<path d="M4 8h16v4H4zM6.5 12v7M9.5 12v7M12.5 12v7M15.5 12v7M18.5 12v5"/>',
+    trucco: '<path d="M9 21h6V11H9zM10 11V6.5L14 3v8"/>',
+    orale: '<path d="M7.5 4C5.3 4 4 5.8 4 8c0 3 1.2 5.4 2 8 .5 1.8 1 4 2 4s1.4-3 2-5c.3-.9.6-1.2 1-1.2h2c.4 0 .7.3 1 1.2.6 2 1 5 2 5s1.5-2.2 2-4c.8-2.6 2-5 2-8 0-2.2-1.3-4-3.5-4-2 0-2.8 1-4.5 1S9.5 4 7.5 4z"/>',
+    casa: '<path d="M8.5 9h6l1.5 3.5V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-7.5z"/><path d="M10 9V5.5h4.5L18 3.5M14.5 5.5H18"/>',
+    box: '<path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    ext: '<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/>'
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I.box}</svg>`;
+
+  /* ---------- Utilità ---------- */
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const fmtDate = (iso) => new Date(iso).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const num = (n) => Number(n).toLocaleString('it-IT');
+
+  /* ---------- Dati ---------- */
+  let META = null, P = [], DOORS = [], TYPES = [], BRANDS_ALL = null;
+  const BY = new Map(), CF = new Map(), GROUP = new Map();
+  const F = { red: 1, green: 2, blue: 4, yellow: 8, known: 16, inferred: 32, borrowed: 64 };
+
+  async function loadCatalog() {
+    const r = await fetch('data/index.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('catalog');
+    const j = await r.json();
+    META = j.meta; DOORS = META.doors; TYPES = META.types;
+    META.brands.list.forEach(b => b.tags.forEach(t => CF.set(t, b)));
+    META.groups.list.forEach(g => g.brands.forEach(t => GROUP.set(t, g)));
+    const doorName = Object.fromEntries(DOORS.map(d => [d.id, d.name]));
+    P = j.p.map((a, rank) => {
+      const p = { code: a[0], name: a[1], brand: a[2], btag: a[3], door: a[4], type: a[5], f: a[6], img: a[7], avoid: a[8], allerg: a[9], generic: a[10], rank };
+      const t = TYPES[p.type];
+      p.hay = ' ' + norm([p.name, p.brand, t && t[1], doorName[p.door], p.generic,
+        p.avoid.map(i => META.rules.avoid[i]).join(' '), p.allerg.map(i => META.rules.allergens[i]).join(' ')].join(' ')) + ' ';
+      p.nameN = ' ' + norm(p.name + ' ' + p.brand) + ' ';
+      BY.set(p.code, p);
+      return p;
+    });
+  }
+  const imgURL = (p, size = 400) => p.img ? `${META.images[p.img[0]]}${p.img.slice(2)}.${size}.jpg` : '';
+  const typeOf = (p) => TYPES[p.type] ? { name: TYPES[p.type][1], use: TYPES[p.type][2] } : null;
+  const doorOf = (id) => DOORS.find(d => d.id === id);
+  const is = (p, k) => (p.f & F[k]) !== 0;
+
+  /* ---------- Segnalibri ---------- */
+  const ORDER = ['red', 'yellow', 'green', 'blue'];
+  const LABEL = { red: 'Da evitare', yellow: 'In bilico', green: 'Scelta giusta', blue: 'Ipoallergenico' };
+  const ribbons = (p, lg = '') => `<span class="ribbons">${ORDER.filter(k => is(p, k)).map(k => `<i class="rb ${k} ${lg}" title="${LABEL[k]}"></i>`).join('')}</span>`;
+  const tagsHTML = (p) => ORDER.filter(k => is(p, k)).map(k => `<span class="tag ${k}"><i class="rb ${k}"></i>${LABEL[k]}</span>`).join('')
+    + (is(p, 'known') ? '' : '<span class="tag grey">Ingredienti non disponibili</span>');
+
+  const noImg = `<span class="noimg">${svg('box')}Foto non disponibile</span>`;
+  function cardHTML(p) {
+    const img = imgURL(p), t = typeOf(p);
+    return `<button class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)}">
+      ${ribbons(p)}
+      <span class="card-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : noImg}</span>
+      <span class="card-body">
+        <span class="card-brand">${esc(p.brand || 'Marca non indicata')}</span>
+        <span class="card-name">${esc(p.name)}</span>
+        ${t ? `<span class="card-type">${esc(t.name)}</span>` : ''}
+      </span>
+    </button>`;
+  }
+
+  /* ---------- Liste con filtri e "mostra altri" ---------- */
+  const FILTERS = [
+    { id: 'all', label: 'Tutti' },
+    { id: 'red', label: 'Da evitare', color: 'var(--red)' },
+    { id: 'yellow', label: 'In bilico', color: 'var(--yellow)' },
+    { id: 'green', label: 'Scelte giuste', color: 'var(--green)' },
+    { id: 'blue', label: 'Ipoallergenici', color: 'var(--blue)' }
+  ];
+  let list = null; // { items, filter, shown, box, emptyMsg }
+
+  function showList(box, items, emptyMsg) {
+    list = { items, filter: 'all', shown: STEP, box, emptyMsg };
+    drawList();
+  }
+  function drawList() {
+    const { items, filter, shown, box } = list;
+    const filtered = filter === 'all' ? items : items.filter(p => is(p, filter));
+    const count = (id) => id === 'all' ? items.length : items.filter(p => is(p, id)).length;
+    box.innerHTML = `
+      <div class="pills" role="group" aria-label="Filtra per segnalibro">
+        ${FILTERS.map(f => `<button class="pill ${filter === f.id ? 'is-on' : ''}" data-filter="${f.id}" aria-pressed="${filter === f.id}">${f.color ? `<i class="dot" style="background:${f.color}"></i>` : ''}${f.label}<span class="pill-count">${num(count(f.id))}</span></button>`).join('')}
+      </div>
+      ${filtered.length ? `<div class="grid">${filtered.slice(0, shown).map(cardHTML).join('')}</div>`
+        : `<div class="state"><b>${items.length ? 'Nessun prodotto con questo segnalibro' : 'Nessun risultato'}</b>${items.length ? 'Prova un altro filtro.' : (list.emptyMsg || '')}</div>`}
+      ${filtered.length > shown ? `<div class="center"><button class="btn secondary" data-more>Mostra altri · ${num(filtered.length - shown)} rimasti</button></div>` : ''}`;
+  }
+
+  /* ---------- Viste ---------- */
+  const main = $('#main');
+  const doorTile = (d) => `<a class="door" href="#/porta/${d.id}"><span class="door-ico">${svg(d.id)}</span><span><b>${d.name}</b><span class="door-sub">${d.sub}</span><span class="door-count">${num(P.filter(p => p.door === d.id).length)} prodotti</span></span></a>`;
+  const legendHTML = () => `
+    <div class="legend">
+      <div class="legend-card"><span class="ribbons"><i class="rb red lg"></i></span><h3>Da evitare</h3><p>La marca non è nella nostra lista verificata di marche cruelty-free, oppure il prodotto contiene ingredienti discussi: parabeni come butyl e propylparaben, sostanze che rilasciano formaldeide, triclosan, BHA o microplastiche. Nella scheda trovi sempre il motivo.</p></div>
+      <div class="legend-card"><span class="ribbons"><i class="rb yellow lg"></i></span><h3>In bilico</h3><p>La marca è certificata cruelty-free, ma appartiene a un gruppo che non è certificato per tutte le sue marche (per esempio Dove, del gruppo Unilever). Comprandola, una parte va comunque al gruppo.</p></div>
+      <div class="legend-card"><span class="ribbons"><i class="rb green lg"></i></span><h3>Scelta giusta</h3><p>Marca certificata cruelty-free (Leaping Bunny o PETA) e nessuno degli ingredienti discussi nella composizione.</p></div>
+      <div class="legend-card"><span class="ribbons"><i class="rb blue lg"></i></span><h3>Ipoallergenico</h3><p>Senza profumo, senza i 26 allergeni che l'UE obbliga a dichiarare e senza i conservanti MI e MCI. Nessun prodotto è anallergico al 100%: se hai un'allergia specifica controlla sempre l'etichetta.</p></div>
+    </div>`;
+
+  function viewHome() {
+    const picks = P.filter(p => is(p, 'green') && !is(p, 'yellow') && p.img).concat(P.filter(p => is(p, 'green') && is(p, 'yellow') && p.img));
+    main.innerHTML = `
+      <section class="hero">
+        <p class="eyebrow">Beauty, cura della persona e casa · ${num(P.length)} prodotti</p>
+        <h1 class="h1">Scegli con<br>coscienza.</h1>
+        <p class="lead">Scopri cosa c'è dentro i prodotti che usi ogni giorno, quali evitare e le alternative cruelty-free, con il motivo di ogni segnalibro.</p>
+      </section>
+      <section class="section"><div class="section-head"><h2 class="h2">Le porte</h2></div><div class="doors">${DOORS.map(doorTile).join('')}</div></section>
+      <section class="section"><div class="section-head"><h2 class="h2">I segnalibri</h2><a class="muted small" href="#/bollini">Come funzionano</a></div>${legendHTML()}</section>
+      <section class="section"><div class="section-head"><div><h2 class="h2">Scelte giuste</h2><p class="muted small" style="margin:6px 0 0">Prodotti con il segnalibro verde, prima quelli di marche indipendenti.</p></div></div><div id="list"></div></section>`;
+    showList($('#list'), picks);
+  }
+
+  function viewDoor(id) {
+    const d = doorOf(id);
+    if (!d) return viewHome();
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">Porta</p><h1 class="h1">${d.name}</h1><p class="lead">${d.sub}.</p></section>
+      <section class="section" style="margin-top:28px"><div id="list"></div></section>`;
+    showList($('#list'), P.filter(p => p.door === id));
+  }
+
+  function search(q) {
+    const toks = norm(q).split(' ').filter(Boolean);
+    if (!toks.length) return [];
+    const res = [];
+    for (const p of P) {
+      let ok = true, score = 0;
+      for (const t of toks) {
+        if (!p.hay.includes(' ' + t)) { ok = false; break; }
+        if (p.nameN.includes(' ' + t)) score += 2;
+      }
+      if (ok) res.push([score, p]);
+    }
+    res.sort((a, b) => b[0] - a[0] || a[1].rank - b[1].rank);
+    return res.map(x => x[1]);
+  }
+  function viewSearch(q) {
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">Risultati per</p><h1 class="h1" style="font-size:clamp(30px,5vw,52px)">“${esc(q)}”</h1></section>
+      <section class="section" style="margin-top:24px"><div id="list"></div></section>`;
+    showList($('#list'), search(q), 'Prova con un\'altra parola: nome, marca, tipo di prodotto o ingrediente (es. "limonene").');
+  }
+
+  function allBrands() {
+    if (BRANDS_ALL) return BRANDS_ALL;
+    const m = new Map();
+    for (const p of P) {
+      if (!p.btag) continue;
+      const b = m.get(p.btag) || { tag: p.btag, name: p.brand.split(',')[0].trim(), n: 0 };
+      b.n++; m.set(p.btag, b);
+    }
+    return (BRANDS_ALL = [...m.values()].sort((a, b) => b.n - a.n));
+  }
+  function brandRow(b) {
+    const cf = CF.get(b.tag), g = GROUP.get(b.tag);
+    return `<a class="brand" href="#/marca/${esc(b.tag)}"><span><b>${esc(cf ? cf.name : b.name)}</b><small>${num(b.n)} prodotti${cf ? ' · ' + esc(cf.cert) : ''}</small></span><span class="ribbons" style="position:static">${cf ? (g ? '<i class="rb yellow"></i>' : '') + '<i class="rb green"></i>' : '<i class="rb red"></i>'}</span></a>`;
+  }
+  function viewBrands() {
+    const all = allBrands();
+    const verified = META.brands.list.map(b => all.find(x => b.tags.includes(x.tag)) || { tag: b.tags[0], name: b.name, n: 0 });
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">Esplora</p><h1 class="h1">Marche</h1>
+        <p class="lead">${num(all.length)} marche nel catalogo. Scrivi per filtrarle, oppure parti da quelle cruelty-free verificate.</p>
+        <div class="brand-form"><input class="field" id="brandQ" placeholder="Nome della marca, es. Nivea" autocomplete="off"></div>
+      </section>
+      <section class="section" id="verifiedSec"><div class="section-head"><div><h2 class="h2">Cruelty-free verificate</h2><p class="muted small" style="margin:6px 0 0">Ultimo controllo: ${esc(META.brands.checked)}. Il giallo indica un gruppo non certificato per tutte le sue marche.</p></div></div>
+        <div class="brands">${verified.map(brandRow).join('')}</div></section>
+      <section class="section"><div class="section-head"><h2 class="h2" id="allTitle">Tutte le marche</h2></div><div class="brands" id="allBrands"></div></section>`;
+    const box = $('#allBrands'), input = $('#brandQ');
+    const draw = () => {
+      const q = norm(input.value);
+      const res = q ? all.filter(b => norm(b.name).includes(q) || b.tag.includes(q.replace(/ /g, '-'))) : all;
+      $('#verifiedSec').hidden = !!q;
+      $('#allTitle').textContent = q ? `${num(res.length)} marche trovate` : 'Tutte le marche';
+      box.innerHTML = res.slice(0, 120).map(brandRow).join('') || '<p class="muted">Nessuna marca con questo nome.</p>';
+    };
+    input.addEventListener('input', draw);
+    draw();
+  }
+
+  function viewBrand(tag) {
+    const cf = CF.get(tag), g = GROUP.get(tag);
+    const items = P.filter(p => p.btag === tag);
+    const title = cf ? cf.name : (items[0] ? items[0].brand.split(',')[0] : tag.replace(/-/g, ' '));
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">Marca</p><h1 class="h1">${esc(title)}</h1>
+        <p class="lead">${cf ? `Cruelty-free certificata <b>${esc(cf.cert)}</b> · <a href="${esc(cf.url)}" target="_blank" rel="noopener" style="text-decoration:underline">fonte</a>` : 'Questa marca non è nella nostra lista verificata di marche cruelty-free.'}
+        ${g ? `<br>Appartiene al gruppo <b>${esc(g.group)}</b>, non certificato cruelty-free per tutte le sue marche · <a href="${esc(g.url)}" target="_blank" rel="noopener" style="text-decoration:underline">fonte</a>` : ''}</p></section>
+      <section class="section" style="margin-top:24px"><div id="list"></div></section>`;
+    showList($('#list'), items);
+  }
+
+  async function viewLegend() {
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">Guida</p><h1 class="h1">Come leggere<br>i segnalibri</h1>
+        <p class="lead">Un prodotto può avere più segnalibri insieme: per esempio giallo e verde, oppure rosso e blu.</p></section>
+      <section class="section">${legendHTML()}</section>
+      <section class="section"><div class="block">
+        <h3>Da dove vengono i dati</h3>
+        <p>Foto, ingredienti, categorie e negozi vengono da <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener" style="text-decoration:underline">Open Beauty Facts</a> e <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener" style="text-decoration:underline">Open Products Facts</a>, database aperti e collaborativi: alcuni prodotti possono avere dati incompleti. Il catalogo si aggiorna da solo ogni notte. Quando un prodotto non ha una categoria, il tipo viene stimato dal nome; quando non ha ingredienti, li prendiamo da un prodotto identico (stessa marca e stesso nome), e lo scriviamo nella scheda.</p>
+        <p style="margin-top:10px">Le marche cruelty-free e i gruppi sono verificati a mano su fonti dei certificatori o delle marche (ultimo controllo ${esc(META.brands.checked)}). Una marca assente dalla lista non vuol dire per forza che faccia test sugli animali: vuol dire che non l'abbiamo ancora verificata.</p>
+      </div></section>
+      <section class="section" id="reportSec"></section>`;
+    try {
+      const r = await (await fetch('data/report.json', { cache: 'no-cache' })).json();
+      if (!$('#reportSec')) return;
+      $('#reportSec').innerHTML = `<div class="block"><h3>Ultimo aggiornamento · ${esc(fmtDate(r.updated))}</h3>
+        <p>${num(r.total)} prodotti nel catalogo${r.first_run ? '.' : `: ${num(r.new)} nuovi, ${num(r.removed)} tolti, ${num(r.moved)} spostati di porta rispetto al giro precedente.`}</p>
+        <p class="source" style="margin-top:10px">Marche più presenti non ancora verificate: ${r.brands_to_verify.slice(0, 15).map(b => esc(b[0])).join(', ')}.</p></div>`;
+    } catch (e) { /* il rapporto è facoltativo */ }
+  }
+
+  /* ---------- Router ---------- */
+  function render() {
+    const parts = location.hash.replace(/^#\/?/, '').split('/');
+    const route = parts[0], arg = decodeURIComponent(parts.slice(1).join('/'));
+    setActiveNav(route === 'porta' ? 'porta-' + arg : route || 'home');
+    closeMenu();
+    window.scrollTo({ top: 0 });
+    if (route === 'porta') viewDoor(arg);
+    else if (route === 'cerca' && arg) viewSearch(arg);
+    else if (route === 'marche') viewBrands();
+    else if (route === 'marca' && arg) viewBrand(arg);
+    else if (route === 'bollini') viewLegend();
+    else viewHome();
+    setSpinner(false);
+  }
+  function setActiveNav(key) {
+    document.querySelectorAll('.nav-item[data-nav]').forEach(a => a.classList.toggle('is-active', a.dataset.nav === key));
+  }
+
+  /* ---------- Menu ---------- */
+  const sidebar = $('#sidebar'), scrim = $('#scrim'), menuBtn = $('#menuBtn');
+  function openMenu() { sidebar.classList.add('open'); scrim.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); }
+  function closeMenu() { sidebar.classList.remove('open'); scrim.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
+  menuBtn.addEventListener('click', () => sidebar.classList.contains('open') ? closeMenu() : openMenu());
+  scrim.addEventListener('click', closeMenu);
+
+  /* ---------- Ricerca: aspetta 1 secondo dopo l'ultima lettera ---------- */
+  const q = $('#q'), qClear = $('#qClear');
+  let timer = null;
+  function setSpinner(on) { $('#searchSpinner').hidden = !on; }
+  function goSearch(value) {
+    const v = value.trim();
+    const onSearch = location.hash.startsWith('#/cerca/');
+    if (!v) { if (onSearch) location.hash = '#/'; setSpinner(false); return; }
+    const target = '#/cerca/' + encodeURIComponent(v);
+    if (location.hash === target) { setSpinner(false); return; }
+    if (onSearch) { history.replaceState(null, '', target); render(); } else location.hash = target;
+  }
+  q.addEventListener('input', () => {
+    qClear.hidden = !q.value;
+    clearTimeout(timer);
+    setSpinner(!!q.value.trim());
+    timer = setTimeout(() => goSearch(q.value), SEARCH_DELAY);
+  });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(timer); goSearch(q.value); q.blur(); } });
+  qClear.addEventListener('click', () => { q.value = ''; qClear.hidden = true; clearTimeout(timer); goSearch(''); q.focus(); });
+
+  /* ---------- Scheda prodotto ---------- */
+  const sheetWrap = $('#sheetWrap'), sheet = $('#sheet');
+  let sheetOpen = false, sheetCode = null;
+  const shardCache = new Map();
+  function detail(code) {
+    const k = code.slice(-2).padStart(2, '0');
+    if (!shardCache.has(k)) shardCache.set(k, fetch(`data/p/${k}.json`).then(r => r.json()).catch(() => ({})));
+    return shardCache.get(k).then(s => s[code] || null);
+  }
+
+  function reasonsHTML(p) {
+    const out = [], cf = CF.get(p.btag) || null, g = cf ? GROUP.get(p.btag) : null;
+    if (cf) out.push(`<li class="g">Marca cruelty-free certificata ${esc(cf.cert)} · <a href="${esc(cf.url)}" target="_blank" rel="noopener">fonte</a></li>`);
+    else if (p.brand) out.push('<li class="r">La marca non è nella lista verificata di marche cruelty-free (Leaping Bunny o PETA).</li>');
+    else out.push('<li class="n">Marca non indicata nel database: non possiamo verificare i test sugli animali.</li>');
+    if (g) out.push(`<li class="y">Appartiene al gruppo ${esc(g.group)}, che non è certificato cruelty-free per tutte le sue marche · <a href="${esc(g.url)}" target="_blank" rel="noopener">fonte</a></li>`);
+    if (!is(p, 'known')) out.push('<li class="n">Ingredienti non disponibili: non possiamo valutare la composizione.</li>');
+    else {
+      if (p.avoid.length) out.push(`<li class="r">Contiene ingredienti discussi: ${p.avoid.map(i => esc(META.rules.avoid[i])).join(', ')}.</li>`);
+      else out.push('<li class="g">Nessuno degli ingredienti discussi che controlliamo.</li>');
+      const al = p.allerg.map(i => META.rules.allergens[i]);
+      if (al.length) out.push(`<li class="n">Non ipoallergenico, contiene: ${al.slice(0, 8).map(esc).join(', ')}${al.length > 8 ? ` e altri ${al.length - 8}` : ''}.</li>`);
+      else out.push('<li class="b">Senza profumo, senza i 26 allergeni UE e senza MI/MCI.</li>');
+    }
+    return out.join('');
+  }
+
+  function storesHTML(p, d) {
+    const parts = [];
+    if (d && d.st) parts.push(`<p><b>Segnalato dagli utenti:</b> ${esc(d.st)}</p>`);
+    if (d && d.co && d.co.length) parts.push(`<p class="muted" style="margin-top:6px">Venduto in: ${d.co.map(esc).join(', ')}</p>`);
+    if (!parts.length) parts.push('<p class="muted">Nessun negozio segnalato nel database per questo prodotto.</p>');
+    const chains = META.stores.filter(s => s.doors.includes(p.door));
+    const query = `${p.brand.split(',')[0]} ${p.name}`.trim();
+    parts.push(`<p class="small muted" style="margin:14px 0 8px">Cerca il prodotto sul sito delle catene:</p>
+      <div class="store-links">${chains.map(s => `<a class="store" target="_blank" rel="noopener" href="https://www.google.com/search?${new URLSearchParams({ q: `${query} site:${s.site}` })}">${esc(s.name)}${svg('ext')}</a>`).join('')}</div>
+      <p class="source" style="margin-top:10px">I bottoni aprono una ricerca: non garantiscono che il prodotto sia disponibile.</p>`);
+    return parts.join('');
+  }
+
+  function alternatives(p) {
+    const ok = (x) => x.code !== p.code && is(x, 'green') && x.img;
+    let alts = p.type >= 0 ? P.filter(x => x.type === p.type && ok(x)) : [];
+    if (alts.length < 4) alts = alts.concat(P.filter(x => x.door === p.door && x.type !== p.type && ok(x)));
+    alts.sort((a, b) => (is(a, 'yellow') - is(b, 'yellow')) || (is(b, 'blue') - is(a, 'blue')) || a.rank - b.rank);
+    return alts.slice(0, 12);
+  }
+
+  async function openProduct(code, push = true) {
+    const p = BY.get(code); if (!p) return;
+    const t = typeOf(p), door = doorOf(p.door), img = imgURL(p);
+    const alts = alternatives(p);
+    sheetCode = code;
+    sheet.innerHTML = `
+      <button class="sheet-close" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+      <div class="sheet-top">
+        <div class="sheet-media">${ribbons(p, 'lg')}${img ? `<img src="${esc(img)}" alt="${esc(p.name)}">` : noImg}</div>
+        <div class="sheet-info">
+          <div class="sheet-brand">${p.brand ? `<button data-brand="${esc(p.btag)}">${esc(p.brand)}</button>` : 'Marca non indicata'}</div>
+          <h2 class="sheet-title" id="sheetTitle">${esc(p.name)}</h2>
+          <div class="muted small" id="sheetMeta">${[t && t.name, door && door.name].filter(Boolean).map(esc).join(' · ')}</div>
+          <div class="tags">${tagsHTML(p)}</div>
+          <div class="block" style="margin-top:6px"><h3>Perché questi segnalibri</h3><ul class="reasons">${reasonsHTML(p)}</ul></div>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <div class="block"><h3>A cosa serve</h3><p>${esc(t ? t.use : 'Tipo di prodotto non indicato nel database.')}</p>${is(p, 'inferred') ? '<p class="source" style="margin-top:6px">Tipo di prodotto stimato dal nome: il database non indica la categoria.</p>' : ''}</div>
+        <div class="block" id="descBlock"><h3>Descrizione</h3><p class="muted">Carico…</p></div>
+        <div class="block" id="inciBlock"><h3>Composizione</h3><p class="muted">Carico…</p></div>
+        <div class="block" id="storeBlock"><h3>Dove trovarlo</h3><p class="muted">Carico…</p></div>
+        <div class="block"><h3>${is(p, 'red') ? 'Alternative consigliate' : 'Altre scelte giuste'}</h3>
+          ${alts.length ? `<div class="alt-row">${alts.map(cardHTML).join('')}</div>` : '<p class="muted">Non abbiamo ancora alternative verificate in questa categoria: la lista delle marche cruelty-free crescerà.</p>'}</div>
+        <p class="source" id="sourceLine"></p>
+      </div>`;
+    sheetWrap.hidden = false; document.body.classList.add('lock');
+    sheet.scrollTop = 0;
+    if (push && !sheetOpen) history.pushState({ sheet: code }, '');
+    else if (push) history.replaceState({ sheet: code }, '');
+    sheetOpen = true;
+    $('.sheet-close', sheet).focus({ preventScroll: true });
+
+    const d = await detail(code);
+    if (!sheetOpen || sheetCode !== code) return;
+    if (d && d.q) $('#sheetMeta').textContent += ' · ' + d.q;
+    const desc = d && d.g;
+    $('#descBlock').innerHTML = `<h3>Descrizione</h3><p>${desc ? esc(desc) : `${esc(t ? t.name : 'Prodotto')}${p.brand ? ' di ' + esc(p.brand) : ''}${d && d.q ? ', formato ' + esc(d.q) : ''}.`}</p>${desc ? '' : '<p class="source" style="margin-top:6px">Descrizione ricavata dal tipo di prodotto: il database non ne ha una.</p>'}`;
+    const inci = (d && d.i) || [];
+    $('#inciBlock').innerHTML = `<h3>Composizione</h3>${inci.length ? `<div class="inci">${inci.map(i => `<span class="${i[1] || ''}">${esc(i[0])}</span>`).join('')}</div>
+      <p class="source" style="margin-top:12px"><span style="color:#c4261d;font-weight:600">Rosso</span> = ingrediente discusso · <span style="color:#0058b8;font-weight:600">Blu</span> = allergene comune${d.bw ? ` · Ingredienti presi da un prodotto identico (stessa marca e stesso nome, codice ${esc(d.bw)})` : ''}</p>`
+      : '<p class="muted">Ingredienti non disponibili nel database.</p>'}`;
+    $('#storeBlock').innerHTML = `<h3>Dove trovarlo</h3>${storesHTML(p, d)}`;
+    const src = (d && d.s) || (p.img && p.img[0]) || 'b';
+    $('#sourceLine').innerHTML = `Dati: <a href="${esc(META.product_url[src] + p.code)}" target="_blank" rel="noopener">${src === 'p' ? 'Open Products Facts' : 'Open Beauty Facts'}</a> (ODbL), foto CC BY-SA. Codice ${esc(p.code)}. Catalogo aggiornato il ${esc(fmtDate(META.updated))}.`;
+  }
+  function hideSheet() { sheetWrap.hidden = true; document.body.classList.remove('lock'); sheetOpen = false; sheetCode = null; }
+  function closeSheet() { if (history.state && history.state.sheet) history.back(); else hideSheet(); }
+  window.addEventListener('popstate', (e) => {
+    if (e.state && e.state.sheet) openProduct(e.state.sheet, false); else if (sheetOpen) hideSheet();
+  });
+
+  /* ---------- Click globali ---------- */
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-code],[data-filter],[data-more],[data-close],[data-brand],[data-retry]');
+    if (!t) return;
+    if (t.dataset.code) { openProduct(t.dataset.code); return; }
+    if (t.dataset.filter) { list.filter = t.dataset.filter; list.shown = STEP; drawList(); return; }
+    if (t.hasAttribute('data-more')) { list.shown += STEP; drawList(); return; }
+    if (t.hasAttribute('data-close')) { closeSheet(); return; }
+    if (t.dataset.brand) { hideSheet(); location.hash = '#/marca/' + t.dataset.brand; return; }
+    if (t.hasAttribute('data-retry')) location.reload();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (sheetOpen) closeSheet(); else closeMenu(); }
+  });
+  document.addEventListener('error', (e) => {
+    if (e.target.tagName === 'IMG' && e.target.closest('.card-img,.sheet-media')) e.target.outerHTML = noImg;
+  }, true);
+
+  /* ---------- Avvio ---------- */
+  main.innerHTML = '<div class="state"><span class="search-spinner" style="display:inline-block;width:28px;height:28px"></span><b style="margin-top:14px">Apro il catalogo…</b></div>';
+  loadCatalog().then(() => {
+    $('#navDoors').innerHTML = DOORS.map(d => `<a href="#/porta/${d.id}" data-nav="porta-${d.id}" class="nav-item"><span class="nav-ico">${svg(d.id)}</span>${d.name}</a>`).join('');
+    $('#updated').textContent = 'Catalogo aggiornato il ' + fmtDate(META.updated) + '.';
+    if (location.hash.startsWith('#/cerca/')) { q.value = decodeURIComponent(location.hash.slice(8)); qClear.hidden = false; }
+    window.addEventListener('hashchange', render);
+    render();
+  }).catch(() => {
+    main.innerHTML = '<div class="state"><b>Non riesco ad aprire il catalogo</b>Controlla la connessione e riprova.<div class="center"><button class="btn secondary" data-retry>Riprova</button></div></div>';
+  });
+})();

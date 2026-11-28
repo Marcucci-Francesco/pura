@@ -1,0 +1,49 @@
+# Ogni notte: scarica i database aperti, ricostruisce il catalogo di Pura e ripubblica il sito.
+# Gira sui computer di GitHub: gratis, anche a Mac spento, senza usare crediti Claude.
+name: Aggiorna catalogo
+
+on:
+  schedule:
+    # 04:41 ora italiana (02:41 UTC in estate / 03:41 in inverno): dopo che i database
+    # hanno rigenerato i loro file notturni. Minuto "strano" perché GitHub salta i giri all'ora tonda.
+    - cron: "41 2 * * *"
+  workflow_dispatch:        # pulsante "Run workflow" per lanciarlo a mano
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recupera il catalogo del giro precedente (per contare nuovi e tolti)
+        uses: actions/cache@v4
+        with:
+          path: cache/previous.json
+          key: catalogo-${{ github.run_id }}
+          restore-keys: catalogo-
+      - name: Scarica i database e costruisce il catalogo
+        run: python build_catalog.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Pubblica
+        id: deployment
+        uses: actions/deploy-pages@v4
