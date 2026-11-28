@@ -15,6 +15,11 @@
     orale: '<path d="M7.5 4C5.3 4 4 5.8 4 8c0 3 1.2 5.4 2 8 .5 1.8 1 4 2 4s1.4-3 2-5c.3-.9.6-1.2 1-1.2h2c.4 0 .7.3 1 1.2.6 2 1 5 2 5s1.5-2.2 2-4c.8-2.6 2-5 2-8 0-2.2-1.3-4-3.5-4-2 0-2.8 1-4.5 1S9.5 4 7.5 4z"/>',
     casa: '<path d="M8.5 9h6l1.5 3.5V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-7.5z"/><path d="M10 9V5.5h4.5L18 3.5M14.5 5.5H18"/>',
     box: '<path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    share: '<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
     ext: '<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/>'
   };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I.box}</svg>`;
@@ -55,6 +60,59 @@
   const doorOf = (id) => DOORS.find(d => d.id === id);
   const is = (p, k) => (p.f & F[k]) !== 0;
 
+  /* ---------- Preferiti: "Il mio angolo di benessere" (solo su questo dispositivo) ---------- */
+  const FAV_KEY = 'pura.preferiti.v1';
+  const FAVS = (() => {
+    try { return new Map(JSON.parse(localStorage.getItem(FAV_KEY) || '[]').map(x => [x.c, x.t])); } catch (e) { return new Map(); }
+  })();
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS].map(([c, t]) => ({ c, t })))); } catch (e) { toast('Non riesco a salvare: memoria del browser piena o disattivata.'); }
+    updateFavCount();
+  }
+  function updateFavCount() {
+    const el = $('#favCount'); if (!el) return;
+    el.textContent = FAVS.size ? num(FAVS.size) : '';
+    el.hidden = !FAVS.size;
+  }
+  function toggleFav(code) {
+    const on = !FAVS.has(code);
+    if (on) FAVS.set(code, Date.now()); else FAVS.delete(code);
+    saveFavs();
+    document.querySelectorAll(`[data-fav="${CSS.escape(code)}"]`).forEach(b => paintFav(b, on));
+    toast(on ? 'Salvato nel tuo angolo di benessere' : 'Tolto dal tuo angolo di benessere');
+  }
+  function paintFav(b, on) {
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', on ? 'Togli dal mio angolo' : 'Salva nel mio angolo');
+    const t = b.querySelector('.fav-label');
+    if (t) t.textContent = on ? 'Nel mio angolo' : 'Salva nel mio angolo';
+  }
+  const favBtn = (code) => `<button class="fav-btn ${FAVS.has(code) ? 'is-on' : ''}" data-fav="${esc(code)}" aria-pressed="${FAVS.has(code)}" aria-label="${FAVS.has(code) ? 'Togli dal mio angolo' : 'Salva nel mio angolo'}">${svg('heart')}</button>`;
+
+  // Link di trasferimento: codici a barre compressi in base 36 (quelli che iniziano con 0 restano com'erano)
+  function packFavs(codes) {
+    return '1.' + codes.map(c => /^[1-9]\d*$/.test(c) ? BigInt(c).toString(36) : /^[A-Za-z0-9_-]+$/.test(c) ? '~' + c : '').filter(Boolean).join('.');
+  }
+  function unpackFavs(str) {
+    const parts = String(str || '').split('.');
+    if (parts.shift() !== '1') return [];
+    return parts.map(x => {
+      if (x.startsWith('~')) return x.slice(1);
+      if (!/^[0-9a-z]+$/.test(x)) return '';
+      let n = 0n; for (const ch of x) n = n * 36n + BigInt(parseInt(ch, 36));
+      return n.toString();
+    }).filter(Boolean);
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    let t = $('#toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast glass-strong'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
   /* ---------- Segnalibri ---------- */
   const ORDER = ['red', 'yellow', 'green', 'blue'];
   const LABEL = { red: 'Da evitare', yellow: 'In bilico', green: 'Scelta giusta', blue: 'Ipoallergenico' };
@@ -65,7 +123,7 @@
   const noImg = `<span class="noimg">${svg('box')}Foto non disponibile</span>`;
   function cardHTML(p) {
     const img = imgURL(p), t = typeOf(p);
-    return `<button class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)}">
+    return `<div class="cw"><button class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)}">
       ${ribbons(p)}
       <span class="card-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : noImg}</span>
       <span class="card-body">
@@ -73,7 +131,7 @@
         <span class="card-name">${esc(p.name)}</span>
         ${t ? `<span class="card-type">${esc(t.name)}</span>` : ''}
       </span>
-    </button>`;
+    </button>${favBtn(p.code)}</div>`;
   }
 
   /* ---------- Liste con filtri e "mostra altri" ---------- */
@@ -231,11 +289,78 @@
     } catch (e) { /* il rapporto è facoltativo */ }
   }
 
+  /* ---------- Il mio angolo di benessere ---------- */
+  const favProducts = () => [...FAVS].sort((a, b) => b[1] - a[1]).map(([c]) => BY.get(c)).filter(Boolean);
+  function viewCorner() {
+    const favs = favProducts(), missing = FAVS.size - favs.length;
+    const thumbs = (list) => list.filter(p => p.img).slice(0, 3).map(p => `<img src="${esc(imgURL(p, 200))}" alt="" loading="lazy">`).join('');
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">La tua stanza</p><h1 class="h1">Il mio angolo<br>di benessere</h1>
+        <p class="lead">I prodotti che hai salvato con il cuore, divisi per porta. Restano solo su questo dispositivo: nessun account, nessun dato inviato a nessuno.</p>
+        <div class="hero-actions">${FAVS.size ? `<button class="btn" data-transfer>${svg('qr')}Porta su un altro dispositivo</button>` : ''}</div></section>
+      ${FAVS.size ? `<section class="section"><div class="section-head"><h2 class="h2">Le porte</h2><p class="muted small">${num(favs.length)} prodotti salvati</p></div>
+        <div class="doors">${DOORS.map(d => { const inD = favs.filter(p => p.door === d.id); return `<a class="door room ${inD.length ? '' : 'is-empty'}" href="#/angolo/${d.id}"><span class="door-ico">${svg(d.id)}</span><span class="room-thumbs">${thumbs(inD)}</span><span><b>${d.name}</b><span class="door-count">${inD.length ? num(inD.length) + (inD.length === 1 ? ' prodotto' : ' prodotti') : 'Ancora vuota'}</span></span></a>`; }).join('')}</div></section>
+        ${missing > 0 ? `<section class="section"><div class="block"><p>${num(missing)} ${missing === 1 ? 'prodotto salvato non è' : 'prodotti salvati non sono'} più nel catalogo (il database li ha tolti o cambiati).</p><div style="margin-top:12px"><button class="btn secondary" data-clean>Toglili dal mio angolo</button></div></div></section>` : ''}
+        <section class="section"><div class="section-head"><h2 class="h2">Salvati di recente</h2></div><div id="list"></div></section>`
+      : `<section class="section"><div class="state empty-room">${svg('heart')}<b>Il tuo angolo è ancora vuoto</b>Tocca il cuore su un prodotto per salvarlo qui. Lo ritroverai nella sua porta: Viso, Corpo, Capelli, Trucco, Igiene orale o Casa.<div class="center"><a class="btn" href="#/">Inizia a esplorare</a></div></div></section>`}`;
+    if (FAVS.size) showList($('#list'), favs);
+  }
+  function viewCornerDoor(id) {
+    const d = doorOf(id);
+    if (!d) return viewCorner();
+    const favs = favProducts().filter(p => p.door === id);
+    main.innerHTML = `
+      <section class="hero"><a class="back" href="#/angolo">${svg('back')}Il mio angolo di benessere</a><h1 class="h1">${d.name}</h1>
+        <p class="lead">${favs.length ? `${num(favs.length)} ${favs.length === 1 ? 'prodotto salvato' : 'prodotti salvati'} in questa porta.` : 'Questa porta è ancora vuota.'}</p></section>
+      <section class="section" style="margin-top:24px"><div id="list"></div></section>`;
+    showList($('#list'), favs, `Tocca il cuore sui prodotti della porta <a href="#/porta/${d.id}" style="text-decoration:underline">${d.name}</a> per salvarli qui.`);
+  }
+  function viewImport(data) {
+    const codes = [...new Set(unpackFavs(data))];
+    const found = codes.map(c => BY.get(c)).filter(Boolean);
+    const fresh = found.filter(p => !FAVS.has(p.code));
+    main.innerHTML = `
+      <section class="hero"><p class="eyebrow">Da un altro dispositivo</p><h1 class="h1">Preferiti in arrivo</h1>
+        <p class="lead">${found.length ? `Questo link contiene ${num(found.length)} ${found.length === 1 ? 'prodotto' : 'prodotti'}: ${num(fresh.length)} ${fresh.length === 1 ? 'nuovo' : 'nuovi'} per questo dispositivo${found.length - fresh.length ? `, ${num(found.length - fresh.length)} già nel tuo angolo` : ''}.` : 'Questo link non contiene prodotti che conosciamo. Forse è incompleto: prova a rigenerare il QR sull\'altro dispositivo.'}</p>
+        ${fresh.length ? `<div class="hero-actions"><button class="btn" data-import="${esc(fresh.map(p => p.code).join(','))}">${svg('heart')}Aggiungi al mio angolo</button><a class="btn secondary" href="#/">Annulla</a></div>` : `<div class="hero-actions"><a class="btn secondary" href="#/angolo">Vai al mio angolo</a></div>`}
+      </section>
+      ${found.length ? '<section class="section"><div id="list"></div></section>' : ''}`;
+    if (found.length) showList($('#list'), found);
+  }
+
+  /* ---------- Trasferimento con QR ---------- */
+  function openTransfer(push = true) {
+    const codes = [...FAVS].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+    const link = location.origin + location.pathname + '#/importa/' + packFavs(codes);
+    const qr = window.PuraQR && PuraQR.svg(link);
+    const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+    sheetCode = '__transfer';
+    sheet.innerHTML = `
+      <button class="sheet-close" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+      <div class="transfer">
+        <p class="eyebrow">Il mio angolo di benessere</p>
+        <h2 class="sheet-title" id="sheetTitle">Porta i preferiti su un altro dispositivo</h2>
+        <p class="muted">Inquadra il codice con la fotocamera dell'altro dispositivo: si apre Pura e ti chiede se aggiungere i ${num(codes.length)} preferiti. Niente account e niente server: i preferiti viaggiano solo dentro il link.</p>
+        ${qr ? `<div class="qr-box">${qr}</div>` : '<div class="block"><p>Hai troppi preferiti per un solo codice QR: usa il link qui sotto.</p></div>'}
+        ${local ? '<p class="small warn">Stai usando la versione sul Mac (localhost): il codice funzionerà sugli altri dispositivi quando Pura sarà online.</p>' : ''}
+        <div class="transfer-actions">
+          <button class="btn" data-copy="${esc(link)}">${svg('copy')}Copia link</button>
+          ${navigator.share ? `<button class="btn secondary" data-share="${esc(link)}">${svg('share')}Condividi</button>` : ''}
+        </div>
+        <p class="source">Chi ha il link vede i prodotti che hai salvato: mandalo solo ai tuoi dispositivi.</p>
+      </div>`;
+    sheetWrap.hidden = false; document.body.classList.add('lock');
+    sheet.scrollTop = 0;
+    if (push && !sheetOpen) history.pushState({ sheet: '__transfer' }, '');
+    sheetOpen = true;
+    $('.sheet-close', sheet).focus({ preventScroll: true });
+  }
+
   /* ---------- Router ---------- */
   function render() {
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     const route = parts[0], arg = decodeURIComponent(parts.slice(1).join('/'));
-    setActiveNav(route === 'porta' ? 'porta-' + arg : route || 'home');
+    setActiveNav(route === 'porta' ? 'porta-' + arg : route === 'importa' ? 'angolo' : route || 'home');
     closeMenu();
     window.scrollTo({ top: 0 });
     if (route === 'porta') viewDoor(arg);
@@ -243,6 +368,8 @@
     else if (route === 'marche') viewBrands();
     else if (route === 'marca' && arg) viewBrand(arg);
     else if (route === 'bollini') viewLegend();
+    else if (route === 'angolo') arg ? viewCornerDoor(arg) : viewCorner();
+    else if (route === 'importa') viewImport(arg);
     else viewHome();
     setSpinner(false);
   }
@@ -343,6 +470,7 @@
           <h2 class="sheet-title" id="sheetTitle">${esc(p.name)}</h2>
           <div class="muted small" id="sheetMeta">${[t && t.name, door && door.name].filter(Boolean).map(esc).join(' · ')}</div>
           <div class="tags">${tagsHTML(p)}</div>
+          <div><button class="fav-wide ${FAVS.has(p.code) ? 'is-on' : ''}" data-fav="${esc(p.code)}" aria-pressed="${FAVS.has(p.code)}">${svg('heart')}<span class="fav-label">${FAVS.has(p.code) ? 'Nel mio angolo' : 'Salva nel mio angolo'}</span></button></div>
           <div class="block" style="margin-top:6px"><h3>Perché questi segnalibri</h3><ul class="reasons">${reasonsHTML(p)}</ul></div>
         </div>
       </div>
@@ -378,13 +506,29 @@
   function hideSheet() { sheetWrap.hidden = true; document.body.classList.remove('lock'); sheetOpen = false; sheetCode = null; }
   function closeSheet() { if (history.state && history.state.sheet) history.back(); else hideSheet(); }
   window.addEventListener('popstate', (e) => {
-    if (e.state && e.state.sheet) openProduct(e.state.sheet, false); else if (sheetOpen) hideSheet();
+    if (e.state && e.state.sheet) { if (e.state.sheet === '__transfer') openTransfer(false); else openProduct(e.state.sheet, false); }
+    else if (sheetOpen) hideSheet();
   });
 
   /* ---------- Click globali ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-code],[data-filter],[data-more],[data-close],[data-brand],[data-retry]');
+    const t = e.target.closest('[data-fav],[data-code],[data-filter],[data-more],[data-close],[data-brand],[data-retry],[data-transfer],[data-copy],[data-share],[data-import],[data-clean]');
     if (!t) return;
+    if (t.dataset.fav) { toggleFav(t.dataset.fav); if (location.hash.startsWith('#/angolo') && !sheetOpen) render(); return; }
+    if (t.hasAttribute('data-transfer')) { openTransfer(); return; }
+    if (t.dataset.copy) {
+      const done = () => toast('Link copiato');
+      if (navigator.clipboard) navigator.clipboard.writeText(t.dataset.copy).then(done, () => toast('Copia non riuscita: tieni premuto il link per copiarlo.'));
+      return;
+    }
+    if (t.dataset.share) { navigator.share({ title: 'Il mio angolo di benessere · Pura', url: t.dataset.share }).catch(() => {}); return; }
+    if (t.dataset.import) {
+      const now = Date.now();
+      t.dataset.import.split(',').forEach((c, i) => { if (!FAVS.has(c)) FAVS.set(c, now - i); });
+      saveFavs(); toast('Preferiti aggiunti al tuo angolo');
+      history.replaceState(null, '', '#/angolo'); render(); return;
+    }
+    if (t.hasAttribute('data-clean')) { [...FAVS.keys()].forEach(c => { if (!BY.has(c)) FAVS.delete(c); }); saveFavs(); render(); return; }
     if (t.dataset.code) { openProduct(t.dataset.code); return; }
     if (t.dataset.filter) { list.filter = t.dataset.filter; list.shown = STEP; drawList(); return; }
     if (t.hasAttribute('data-more')) { list.shown += STEP; drawList(); return; }
@@ -403,6 +547,7 @@
   main.innerHTML = '<div class="state"><span class="search-spinner" style="display:inline-block;width:28px;height:28px"></span><b style="margin-top:14px">Apro il catalogo…</b></div>';
   loadCatalog().then(() => {
     $('#navDoors').innerHTML = DOORS.map(d => `<a href="#/porta/${d.id}" data-nav="porta-${d.id}" class="nav-item"><span class="nav-ico">${svg(d.id)}</span>${d.name}</a>`).join('');
+    updateFavCount();
     $('#updated').textContent = 'Catalogo aggiornato il ' + fmtDate(META.updated) + '.';
     if (location.hash.startsWith('#/cerca/')) { q.value = decodeURIComponent(location.hash.slice(8)); qClear.hidden = false; }
     window.addEventListener('hashchange', render);
