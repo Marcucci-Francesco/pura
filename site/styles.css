@@ -510,3 +510,27 @@ body.immersive .topbar, body.immersive .main { display: none; }
   .pin.is-active .pin-label { display: inline-flex; }
   .tour-hint { display: none; }
 }
+
+/* Marche: 2 righe e "dove comprarla" */
+.brand-list .b-cosa { color: var(--ink); font-size: 13.5px; }
+.brand-list .b-why { color: var(--ink-2); }
+.brand-list .b-why a { margin-left: 2px; }
+.brand-list li.is-best { padding: 0; display: block; }
+.brand-list li.is-best details { border-radius: 14px; }
+.brand-list li.is-best summary { list-style: none; cursor: pointer; display: flex; gap: 12px; padding: 10px 12px; border-radius: 14px; transition: background .2s; }
+.brand-list li.is-best summary::-webkit-details-marker { display: none; }
+.brand-list li.is-best summary:hover { background: rgba(52,199,89,.08); }
+.buy-cta { display: inline-flex !important; align-items: center; gap: 4px; margin-top: 8px !important; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(52,199,89,.14); color: #1d7a37 !important; font-weight: 600; font-size: 12.5px !important; width: max-content; }
+.buy-cta::after { content: "›"; font-size: 15px; transition: transform .2s; }
+details[open] > summary .buy-cta::after { transform: rotate(90deg); }
+.buy { padding: 4px 12px 14px 33px; }
+.buy-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); }
+.buy-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.buy-btn { height: 34px; padding: 0 12px 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: var(--ink); color: #fff; }
+.buy-btn.ghost { background: rgba(0,0,0,.06); color: var(--ink); }
+.buy-btn svg { width: 14px; height: 14px; stroke-width: 2.2; opacity: .7; }
+.buy .source { margin-top: 8px; }
+.unknown .brand-list { margin-top: 10px; }
+.unknown .brand-list li { background: rgba(255,255,255,.6); }
+
+.buy-btn, .buy-btn:hover { text-decoration: none !important; }

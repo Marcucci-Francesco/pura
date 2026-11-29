@@ -5,6 +5,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// Texture fotografiche CC0 da Poly Haven (vedi textures/LICENZA.txt)
+const TEX_FILES = ['parquet', 'piastrelle', 'piastrelle_normal', 'legno', 'intonaco', 'prato', 'lino'];
 
 const COL = {
   wall: 0xf2efe8, slab: 0xf7f6f2, wood: 0xd6b48a, woodDark: 0x9c7552, tile: 0xd5dbe0, tileWarm: 0xe0d7ca,
@@ -41,7 +48,7 @@ const ANCHORS = {
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function mountCasa(container, data, { onExit } = {}) {
+export async function mountCasa(container, data, { onExit } = {}) {
   const isTouch = matchMedia('(pointer: coarse)').matches;
   const rooms = data.rooms, zones = data.zones;
   const zoneById = Object.fromEntries(zones.map(z => [z.id, z]));
@@ -78,6 +85,48 @@ export function mountCasa(container, data, { onExit } = {}) {
   renderer.toneMappingExposure = 0.92;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+  const loader = new THREE.TextureLoader();
+  const TEX = Object.fromEntries(await Promise.all(TEX_FILES.map(async n => {
+    const t = await loader.loadAsync(`textures/${n}.jpg?v=1`).catch(() => null);
+    if (t) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      if (!n.endsWith('_normal')) t.colorSpace = THREE.SRGBColorSpace;
+    }
+    return [n, t];
+  })));
+  const texMats = [];
+  // materiale con texture ripetuta in base alla misura (rx, ry = quante volte si ripete)
+  function texMat(name, rx, ry, color = 0xffffff, rough = 0.8, normal) {
+    const base = TEX[name];
+    if (!base) return mat(color, { rough });
+    const map = base.clone(); map.repeat.set(Math.max(0.3, rx), Math.max(0.3, ry)); map.needsUpdate = true;
+    const o = { map, color, roughness: rough };
+    if (normal && TEX[normal]) { const n = TEX[normal].clone(); n.repeat.copy(map.repeat); n.needsUpdate = true; o.normalMap = n; o.normalScale = new THREE.Vector2(0.6, 0.6); }
+    const m = new THREE.MeshStandardMaterial(o);
+    texMats.push(m);
+    return m;
+  }
+
+  // texture usata solo come rilievo (il colore resta pulito)
+  // piastrelle: colore pulito + solo il rilievo delle fughe (normal map)
+  function tileMat(rx, ry, color, rough = 0.35) {
+    const base = TEX.piastrelle_normal;
+    if (!base) return mat(color, { rough });
+    const n = base.clone(); n.repeat.set(rx, ry); n.needsUpdate = true;
+    const m = new THREE.MeshStandardMaterial({ color, roughness: rough, normalMap: n, normalScale: new THREE.Vector2(1.1, 1.1) });
+    m.userData.bump = n; texMats.push(m);
+    return m;
+  }
+  function bumpMat(name, rx, ry, color, rough, scale) {
+    const base = TEX[name];
+    if (!base) return mat(color, { rough });
+    const b = base.clone(); b.repeat.set(Math.max(0.3, rx), Math.max(0.3, ry)); b.needsUpdate = true;
+    const m = new THREE.MeshStandardMaterial({ color, roughness: rough, bumpMap: b, bumpScale: scale });
+    m.userData.bump = b; texMats.push(m);
+    return m;
+  }
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xedf1ea);
   scene.fog = new THREE.Fog(0xedf1ea, 40, 80);
@@ -86,6 +135,17 @@ export function mountCasa(container, data, { onExit } = {}) {
   scene.environment = envTex;
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  // Ombre morbide negli angoli (ambient occlusion): solo su computer, sul telefono peserebbe troppo
+  let composer = null, gtao = null;
+  if (!isTouch && !/noao/.test(location.search)) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    gtao = new GTAOPass(scene, camera, 800, 600);
+    gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 });
+    gtao.blendIntensity = 0.85;
+    composer.addPass(gtao);
+    composer.addPass(new OutputPass());
+  }
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -123,7 +183,14 @@ export function mountCasa(container, data, { onExit } = {}) {
   function box(w, h, d, color, x, y, z, o = {}) {
     const r = Math.min(o.r ?? 0.03, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002);
     const g = r > 0.004 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d);
-    const m = new THREE.Mesh(g, o.m || mat(color, o));
+    let material = o.m;
+    if (!material && !o.plain) {
+      const big = Math.max(w, d) / 1.2, small = Math.max(h, Math.min(w, d)) / 1.2;
+      if (color === COL.wood) material = texMat('legno', big, small, 0xffffff, 0.7);
+      else if (color === COL.woodDark) material = texMat('legno', big, small, 0x8d6b4f, 0.7);
+      else if (color === COL.duvet || color === COL.rug) material = bumpMat('lino', big * 2, small * 2, color, 0.95, 0.5);
+    }
+    const m = new THREE.Mesh(g, material || mat(color, o));
     m.position.set(x, y, z);
     if (o.ry) m.rotation.y = o.ry;
     return add(m, o.parent || world, o);
@@ -151,7 +218,7 @@ export function mountCasa(container, data, { onExit } = {}) {
       const c = (s + e) / 2;
       const [w, d] = alongX ? [e - s, WALL_T] : [WALL_T, e - s];
       const g = new THREE.BoxGeometry(w, y1 - y0, d);
-      const mesh = new THREE.Mesh(g, m || mat(COL.wall, { rough: 0.9 }));
+      const mesh = new THREE.Mesh(g, m || bumpMat('intonaco', (e - s) / 2.4, (y1 - y0) / 2.4, COL.wall, 0.95, 0.6));
       mesh.position.set(alongX ? x1 + c : x1, (y0 + y1) / 2, alongX ? z1 : z1 + c);
       add(mesh, walls, { cast: !m, receive: true });
     };
@@ -174,12 +241,16 @@ export function mountCasa(container, data, { onExit } = {}) {
   add(ground, world, { cast: false });
   box(12.5, 0.32, 8.5, COL.slab, 0, -0.16, 0, { r: 0.04 });
   // pavimenti delle stanze
-  const floor = (x1, z1, x2, z2, color) => box(x2 - x1, 0.04, z2 - z1, color, (x1 + x2) / 2, 0.02, (z1 + z2) / 2, { r: 0, cast: false });
-  floor(-6, 0, -1, 4, COL.tileWarm);   // cucina
-  floor(-1, 0, 2, 4, COL.wood);        // ingresso
-  floor(2, 0, 6, 4, COL.tile);         // bagno
-  floor(-6, -4, -2, 0, COL.tile);      // lavanderia
-  floor(-2, -4, 6, 0, COL.wood);       // camera
+  const floor = (x1, z1, x2, z2, kind, tint) => {
+    const w = x2 - x1, d = z2 - z1;
+    const m = kind === 'parquet' ? texMat('parquet', w / 2.2, d / 2.2, tint, 0.6) : tileMat(w / 1.4, d / 1.4, tint);
+    return box(w, 0.04, d, 0, (x1 + x2) / 2, 0.02, (z1 + z2) / 2, { r: 0, cast: false, m });
+  };
+  floor(-6, 0, -1, 4, 'piastrelle', 0xe9e2d7);  // cucina
+  floor(-1, 0, 2, 4, 'parquet', 0xfff8ee);      // ingresso
+  floor(2, 0, 6, 4, 'piastrelle', 0xdfe6ea);    // bagno
+  floor(-6, -4, -2, 0, 'piastrelle', 0xe4e7e9); // lavanderia
+  floor(-2, -4, 6, 0, 'parquet', 0xfff8ee);     // camera
 
   // muri esterni e interni
   wall(-6, 4, 6, 4, [win(1.4, 3.2), door(5.8, 6.95), win(9.2, 10.7)]);
@@ -293,7 +364,7 @@ export function mountCasa(container, data, { onExit } = {}) {
   box(2.4, 0.02, 1.6, COL.rug, 2.4, 0.05, -0.95, { r: 0, cast: false });
 
   /* ---------- Balcone (terrazzo dietro la camera) ---------- */
-  box(5.4, 0.3, 2.6, COL.tile, 3.5, -0.15, -5.3, { r: 0.03 });
+  box(5.4, 0.3, 2.6, 0, 3.5, -0.15, -5.3, { r: 0.03, m: tileMat(3.4, 1.6, 0xd9d3ca, 0.7) });
   const rail = mat(COL.white);
   for (let x = 0.9; x <= 6.15; x += 0.75) box(0.05, 0.95, 0.05, 0, x, 0.48, -6.55, { m: rail, r: 0.01 });
   for (let z = -6.55; z <= -4.1; z += 0.75) { box(0.05, 0.95, 0.05, 0, 6.15, 0.48, z, { m: rail, r: 0.01 }); box(0.05, 0.95, 0.05, 0, 0.85, 0.48, z, { m: rail, r: 0.01 }); }
@@ -384,16 +455,33 @@ export function mountCasa(container, data, { onExit } = {}) {
   }
 
   /* ---------- Scheda della zona ---------- */
+  // Ogni marca: nome + 2 righe (cosa fa, perché è migliore o peggiore). Le migliori si aprono su "Dove comprarla".
+  const EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>';
+  function brandLines(b) {
+    return `<span class="b-cosa">${esc(b.cosa)}</span>
+      <span class="b-why">${esc(b.why)}${b.url ? ` <a href="${esc(b.url)}" target="_blank" rel="noopener">fonte</a>` : ''}</span>
+      ${b.group ? `<span class="grp">Fa parte del gruppo ${esc(b.group)}, non certificato per tutte le sue marche · <a href="${esc(b.group_url)}" target="_blank" rel="noopener">fonte</a></span>` : ''}`;
+  }
+  function buyHTML(b) {
+    const u = b.buy || {};
+    return `<div class="buy"><p class="buy-title">Dove comprarla dall'Italia</p>
+      <div class="buy-links">
+        ${(u.shops || []).map(s => `<a class="buy-btn" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}${EXT}</a>`).join('')}
+        ${u.site ? `<a class="buy-btn ghost" href="${esc(u.site)}" target="_blank" rel="noopener">Sito ufficiale${EXT}</a>` : ''}
+        ${u.amazon ? `<a class="buy-btn ghost" href="${esc(u.amazon)}" target="_blank" rel="noopener">Cerca su Amazon.it${EXT}</a>` : ''}
+      </div>
+      <p class="source">${(u.shops || []).length ? 'Negozi in cui abbiamo trovato la marca, che vendono o spediscono in Italia.' : 'Non abbiamo ancora trovato un negozio online verificato: prova dal sito ufficiale.'} La ricerca su Amazon.it non garantisce la disponibilità. Prezzi e scorte cambiano.</p></div>`;
+  }
   function listHTML(items, kind) {
     if (!items.length) {
       return `<p class="muted small">${kind === 'best'
-        ? 'Tra le marche che conosciamo per questo uso nessuna è certificata cruelty-free.'
+        ? 'Tra le marche vendute in Italia per questo uso non ne abbiamo trovata nessuna certificata cruelty-free.'
         : 'Nessuna marca di questo uso compare nelle liste di chi fa test sugli animali.'}</p>`;
     }
-    return `<ul class="brand-list">${items.map(b => `<li>
-      <i class="rb ${kind === 'best' ? 'green' : 'red'}"></i>
-      <div><b>${esc(b.name)}</b><span>${esc(b.why)}${b.url ? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">fonte</a>` : ''}</span>
-      ${b.group ? `<span class="grp">Fa parte del gruppo ${esc(b.group)}, non certificato per tutte le sue marche · <a href="${esc(b.group_url)}" target="_blank" rel="noopener">fonte</a></span>` : ''}</div></li>`).join('')}</ul>`;
+    const mark = { best: 'green', worst: 'red', unknown: 'yellow' }[kind];
+    return `<ul class="brand-list">${items.map(b => kind === 'best'
+      ? `<li class="is-best"><details><summary><i class="rb ${mark}"></i><div><b>${esc(b.name)}</b>${brandLines(b)}<span class="buy-cta">Dove comprarla</span></div></summary>${buyHTML(b)}</details></li>`
+      : `<li><i class="rb ${mark}"></i><div><b>${esc(b.name)}</b>${brandLines(b)}</div></li>`).join('')}</ul>`;
   }
   function openZone(id) {
     const z = zoneById[id]; if (!z) return;
@@ -407,10 +495,9 @@ export function mountCasa(container, data, { onExit } = {}) {
       ${z.law ? `<p class="law">${esc(z.law.text)} · <a href="${esc(z.law.url)}" target="_blank" rel="noopener">fonte</a></p>` : ''}
       <section><h3><i class="rb green"></i>Le migliori</h3>${listHTML(z.best, 'best')}</section>
       <section><h3><i class="rb red"></i>Le peggiori</h3>${listHTML(z.worst, 'worst')}</section>
-      ${z.unknown_count ? `<details class="unknown"><summary>Altre ${z.unknown_count} ${z.unknown_count === 1 ? 'marca non è verificabile' : 'marche non sono verificabili'}</summary>
-        <p>${z.unknown.map(esc).join(', ')}${z.unknown_count > z.unknown.length ? ` e altre ${z.unknown_count - z.unknown.length}` : ''}.</p>
-        <p class="source">Non compaiono né nelle liste delle marche certificate cruelty-free né in quelle di chi fa test: non possiamo dire se testano.</p></details>` : ''}
-      <p class="source">Migliori: certificazioni Leaping Bunny e PETA. Peggiori: lista PETA "Companies That Do Test" e Cruelty-Free Kitty, anche tramite l'azienda proprietaria. Liste controllate il ${esc(data.checked.brands)}, marche del database aggiornate il ${esc(new Date(data.updated).toLocaleDateString('it-IT'))}.</p>`;
+      ${z.unknown.length ? `<details class="unknown"><summary>Altre ${z.unknown.length} ${z.unknown.length === 1 ? 'marca non è verificabile' : 'marche non sono verificabili'}</summary>
+        ${listHTML(z.unknown, 'unknown')}</details>` : ''}
+      <p class="source">Solo marche vendute in Italia. Migliori: certificazioni Leaping Bunny, PETA e ICEA per LAV. Peggiori: lista PETA "Companies That Do Test" e Cruelty-Free Kitty, anche tramite l'azienda proprietaria. Liste controllate il ${esc(data.checked.zones)}.</p>`;
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('open'));
     panel.scrollTop = 0;
@@ -447,6 +534,7 @@ export function mountCasa(container, data, { onExit } = {}) {
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
     renderer.setSize(w, h, false);
+    if (composer) composer.setSize(w, h);
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 46 : 38;
     camera.updateProjectionMatrix();
@@ -478,7 +566,7 @@ export function mountCasa(container, data, { onExit } = {}) {
     roofMat.opacity = wallTopMat.opacity = roofOpacity;
     roof.visible = roofOpacity > 0.02;
     flame.scale.y = 1 + Math.sin(now / 140) * 0.12;
-    renderer.render(scene, camera);
+    if (composer) composer.render(); else renderer.render(scene, camera);
     // punti cliccabili della stanza corrente
     const w = container.clientWidth, h = container.clientHeight, room = STOPS[stop].room;
     pinEls.forEach(p => {
@@ -501,7 +589,8 @@ export function mountCasa(container, data, { onExit } = {}) {
       window.removeEventListener('keydown', onKey);
       controls.dispose();
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-      mats.forEach(m => m.dispose()); roofMat.dispose(); wallTopMat.dispose();
+      mats.forEach(m => m.dispose()); texMats.forEach(m => { if (m.userData.bump) m.userData.bump.dispose(); if (m.map) m.map.dispose(); if (m.normalMap) m.normalMap.dispose(); m.dispose(); });
+      Object.values(TEX).forEach(t => t && t.dispose()); if (composer) composer.dispose(); roofMat.dispose(); wallTopMat.dispose();
       envTex.dispose(); pmrem.dispose(); renderer.dispose();
       container.innerHTML = '';
     }

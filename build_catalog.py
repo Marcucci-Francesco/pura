@@ -23,6 +23,7 @@ import shutil
 import sys
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -397,99 +398,58 @@ def read_products(key):
 
 
 # ---------------------------------------------------------------- porta Casa: marche per zona
-def brand_display(pr, tag):
-    if tag in CF:
-        return CF[tag]["name"]
-    if tag in TEST:
-        return TEST[tag]["name"]
-    for b in [x.strip() for x in (pr["brands"] or "").split(",")]:
-        if tag_of(b) == tag:
-            return b
-    return (pr["brands"] or tag).split(",")[0].strip()
+SHOPS = load("shops.json")
 
 
-def brand_verdict(tag, banned_labels):
-    """Restituisce (stato, motivo, url) per una marca in una zona."""
-    if tag in CF:
-        b = CF[tag]
-        if banned_labels:
-            r = RULES["banned"][banned_labels[0]]
-            return "worst", "Certificata " + b["cert"] + ", ma un suo prodotto contiene " + r["label"], r["url"]
-        return "best", "Certificata " + b["cert"], b["url"]
-    if tag in TEST:
-        t = TEST[tag]
-        why = ("Appartiene a " + t["owner"] + ", nella lista PETA di chi fa test") if t.get("owner") else ("Nella lista " + t["source"] + " di chi fa test")
-        return "worst", why, t["url"]
-    if banned_labels:
-        r = RULES["banned"][banned_labels[0]]
-        return "worst", "Un suo prodotto contiene " + r["label"], r["url"]
-    return "unknown", "", ""
+def find_brand(name):
+    """Cerca una marca per nome nelle liste: (certificata, che testa)."""
+    t, n = tag_of(name), norm(name)
+    cf = CF.get(t) or next((b for b in BRANDS["list"] if norm(b["name"]) == n), None)
+    if cf:
+        return cf, None, cf["tags"][0]
+    ts = TEST.get(t) or next((b for b in TEST.values() if norm(b["name"]) == n), None)
+    return None, ts, t
+
+
+def brand_item(name, cosa, search):
+    cf, ts, tag = find_brand(name)
+    if cf:
+        cert = cf["cert"]
+        why = ("Certificata " + cert + ": niente test su animali, né sul prodotto né sugli ingredienti."
+               if not cert.startswith("PETA") else "Certificata PETA: l'azienda dichiara di non fare né commissionare test su animali.")
+        item = {"name": cf["name"], "cosa": cosa, "why": why, "url": cf["url"], "st": "best"}
+        g = GROUP_OF.get(tag)
+        if g:
+            item.update(group=g["group"], group_url=g["url"])
+        sh = SHOPS["brands"].get(cf["name"], {})
+        item["buy"] = {"site": sh.get("site", ""), "shops": sh.get("shops", []),
+                       "amazon": "https://www.amazon.it/s?" + urllib.parse.urlencode({"k": cf["name"] + " " + search})}
+        return item
+    if ts:
+        why = ("Appartiene a " + ts["owner"] + ", azienda nella lista PETA di chi fa test sugli animali."
+               if ts.get("owner") else "Compare nella lista " + ts["source"] + " delle aziende che fanno test sugli animali"
+               + ("" if norm(ts["name"]) == norm(name) else " (come " + ts["name"] + ")") + ".")
+        return {"name": name, "cosa": cosa, "why": why, "url": ts["url"], "st": "worst"}
+    return {"name": name, "cosa": cosa, "why": "Non compare in nessuna lista pubblica: non possiamo dire se fa test sugli animali.",
+            "url": "", "st": "unknown"}
 
 
 def build_zones(products):
-    casa = [pr for pr in products.values() if pr["door"] == "casa"]
     out = []
     for z in ZONES["zones"]:
-        kws = [norm(k) for k in z.get("keywords", [])]
-        exc = [norm(k) for k in z.get("exclude", [])]
-        brands = {}  # tag -> {name, n, banned}
-        for pr in casa:
-            t = TYPES[pr["type"]][1] if pr["type"] is not None else ""
-            text = " " + norm(" ".join([pr["name"], pr["generic"], t])) + " "
-            if not any(has(text, k) or (" " + k) in text for k in kws):
-                continue
-            if any(has(text, k) for k in exc):
-                continue
-            if not pr["btags"]:
-                continue
-            tag = pr["btags"][0]
-            e = brands.setdefault(tag, {"name": brand_display(pr, tag), "n": 0, "banned": set()})
-            e["n"] += 1
-            e["banned"].update(pr["banned"])
-        for name in z.get("curated", []):
-            tag = tag_of(name)
-            if tag not in brands:
-                brands[tag] = {"name": CF[tag]["name"] if tag in CF else name, "n": 0, "banned": set()}
-        best, worst, unknown = [], [], []
-        for tag, e in brands.items():
-            st, why, url = brand_verdict(tag, sorted(e["banned"]))
-            item = {"name": e["name"], "why": why, "url": url, "n": e["n"]}
-            g = GROUP_OF.get(tag) if st == "best" else None
-            if g:
-                item["group"] = g["group"]
-                item["group_url"] = g["url"]
-            if st == "best":
-                best.append(item)
-            elif st == "worst":
-                worst.append(item)
-            else:
-                unknown.append(e)
-        def dedupe(items, key=lambda x: x["name"]):
-            seen, res = {}, []
-            for it in items:
-                k = norm(key(it))
-                if k in seen:
-                    seen[k]["n"] += it["n"]
-                else:
-                    seen[k] = it
-                    res.append(it)
-            return res
-        best, worst, unknown = dedupe(best), dedupe(worst), dedupe(unknown)
-        best.sort(key=lambda x: (bool(x.get("group")), -x["n"], x["name"].lower()))
-        worst.sort(key=lambda x: (-x["n"], x["name"].lower()))
-        unknown.sort(key=lambda x: (-x["n"], x["name"].lower()))
+        items = [brand_item(b["name"], b["cosa"], z.get("search", "")) for b in z.get("brands", [])]
+        best = sorted([i for i in items if i["st"] == "best"], key=lambda x: bool(x.get("group")))
         zz = {k: z[k] for k in ("id", "room", "title", "gesto") if k in z}
         if z.get("law"):
             zz["law"] = z["law"]
-        zz.update(best=best, worst=worst, unknown=[u["name"] for u in unknown[:40]], unknown_count=len(unknown),
-                  products=sum(e["n"] for e in brands.values()))
+        zz.update(best=best, worst=[i for i in items if i["st"] == "worst"], unknown=[i for i in items if i["st"] == "unknown"])
         out.append(zz)
     data = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-            "checked": {"brands": BRANDS["checked"], "testers": TESTERS["checked"], "zones": ZONES["checked"]},
+            "checked": {"brands": BRANDS["checked"], "testers": TESTERS["checked"], "zones": ZONES["checked"], "shops": SHOPS["checked"]},
             "rooms": ZONES["rooms"], "zones": out}
     with open(os.path.join(OUT, "casa.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    log("· porta Casa: " + ", ".join(f"{z['id']} {len(z['best'])}/{len(z['worst'])}/{z['unknown_count']}" for z in out))
+    log("· porta Casa: " + ", ".join(f"{z['id']} {len(z['best'])}/{len(z['worst'])}/{len(z['unknown'])}" for z in out))
 
 
 # ---------------------------------------------------------------- costruzione

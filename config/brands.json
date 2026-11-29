@@ -1,6 +1,6 @@
 {
   "_nota": "Marche cruelty-free verificate a mano. Entra solo una marca con fonte verificabile. Aggiornare la data checked a ogni controllo.",
-  "checked": "29/11/2026",
+  "checked": "30/11/2026",
   "list": [
     {
       "name": "Garnier",
@@ -147,6 +147,52 @@
       ],
       "cert": "Leaping Bunny",
       "url": "https://ethicalelephant.com/vegan-cruelty-free-cleaning-products/"
+    },
+    {
+      "name": "Ecosì",
+      "tags": [
+        "ecosi",
+        "ecosi-pierpaoli"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://www.greenme.it/casa-e-giardino/pulizie-ecologiche/detersivi-ecologici-e-non/"
+    },
+    {
+      "name": "Allegro Natura",
+      "tags": [
+        "allegro-natura"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Argital (Biolavo)",
+      "tags": [
+        "argital",
+        "biolavo"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Casa Verde (Naturerb)",
+      "tags": [
+        "casa-verde",
+        "naturerb",
+        "casa-verde-naturerb",
+        "casa-verde-bio"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Le Erbe di Brillor",
+      "tags": [
+        "le-erbe-di-brillor",
+        "brillor"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://www.essereanimali.org/sperimentazione-animale/boicottaggio/marchi-e-prodotti-testati-su-animali/"
     }
   ]
 }

@@ -1,87 +1,706 @@
 {
-  "_nota": "Porta Casa: tappe del tour e punti cliccabili. 'keywords' = parole cercate nei nomi dei prodotti per la casa del database (aggiornati ogni notte). 'curated' = marche scelte a mano per le zone che il database non copre: il loro stato (migliore/peggiore/non verificabile) viene comunque dalle liste con fonte in config/.",
-  "checked": "29/11/2026",
-  "rooms": [
-    { "id": "esterno", "name": "La casa", "intro": "Benvenuto. Facciamo un giro della casa, stanza per stanza: in ogni punto ti dico cosa serve e quali marche scegliere." },
-    { "id": "ingresso", "name": "Ingresso", "intro": "Tutto parte da qui: il pavimento è la superficie più grande della casa." },
-    { "id": "cucina", "name": "Cucina", "intro": "La stanza dove si usano più detersivi: piatti, piani di lavoro, forno." },
-    { "id": "bagno", "name": "Bagno", "intro": "Calcare, vetri e sanitari: qui i prodotti sono spesso i più aggressivi." },
-    { "id": "lavanderia", "name": "Lavanderia", "intro": "Quello che usi qui finisce sulla pelle attraverso i vestiti." },
-    { "id": "camera", "name": "Camera da letto", "intro": "Aria, tessuti e mobili: i prodotti che respiri mentre dormi." },
-    { "id": "balcone", "name": "Balcone", "intro": "Fuori casa: pavimenti esterni, piante in vaso e zanzare." },
-    { "id": "giardino", "name": "Giardino", "intro": "Prato, orto e piante: qui la scelta più gentile spesso è non usare prodotti chimici." }
-  ],
-  "zones": [
-    { "id": "pavimenti", "room": "ingresso", "title": "Pavimenti",
-      "gesto": "Qui laviamo i pavimenti. Basta poco prodotto nell'acqua calda: i detergenti concentrati lasciano residui che poi calpestiamo e che respirano bambini e animali.",
-      "keywords": ["pavimenti", "pavimento", "floor", "sols", "sol ", "boden", "suelos", "vloer", "parquet"] },
-
-    { "id": "tavolo", "room": "cucina", "title": "Tavolo e piani di lavoro",
-      "gesto": "Qui puliamo il tavolo e i piani dove prepariamo il cibo. Meglio un detergente multiuso delicato e un panno in microfibra: i disinfettanti forti non servono ogni giorno.",
-      "keywords": ["multiuso", "multi uso", "multi surface", "multisurface", "multi surfaces", "all purpose", "multi usages", "multi-usages", "superfici", "surfaces", "allzweck", "multiusos", "tavolo", "cucina", "kitchen", "cuisine"] },
-    { "id": "lavello", "room": "cucina", "title": "Lavello e piatti a mano",
-      "gesto": "Qui laviamo i piatti a mano. Il detersivo resta in piccola parte sulle stoviglie: conta scegliere bene.",
-      "keywords": ["piatti", "liquide vaisselle", "vaisselle main", "dish soap", "dishwashing liquid", "washing up", "spulmittel", "lavavajillas a mano", "afwasmiddel", "liquido piatti"],
-      "exclude": ["lavastoviglie", "dishwasher", "lave vaisselle", "tablet", "tabs", "pastiglie", "capsule", "machine", "maquina"] },
-    { "id": "lavastoviglie", "room": "cucina", "title": "Lavastoviglie",
-      "gesto": "Qui carichiamo la lavastoviglie. Pastiglie e gel tutto-in-uno sono comodi, ma spesso contengono più profumi e coloranti del necessario.",
-      "keywords": ["lavastoviglie", "dishwasher", "lave vaisselle", "lave-vaisselle", "geschirrspul", "spulmaschine", "vaatwas", "tablettes", "tabs", "pastiglie", "brillantante", "rinse aid"] },
-    { "id": "fornelli", "room": "cucina", "title": "Piano cottura e forno",
-      "gesto": "Qui sgrassiamo fornelli e forno. Gli sgrassatori sono tra i prodotti più aggressivi della casa: usali poco e con la finestra aperta.",
-      "keywords": ["sgrassatore", "sgrassante", "degreaser", "degraissant", "fettloser", "forno", "oven", "four", "backofen", "horno", "fornelli", "piano cottura", "vitroceramica", "induzione"] },
-
-    { "id": "wc", "room": "bagno", "title": "WC",
-      "gesto": "Qui puliamo il WC. Candeggina e acidi forti non vanno mai mescolati: basta un prodotto, usato regolarmente.",
-      "keywords": ["wc", "toilet", "toilettes", "water closet", "gel wc", "tavolette wc", "bloc wc", "inodoro", "candeggina gel"] },
-    { "id": "doccia", "room": "bagno", "title": "Doccia e rubinetti",
-      "gesto": "Qui togliamo il calcare da doccia, lavandino e rubinetti. L'aceto diluito funziona su molte superfici, ma non su marmo e pietra.",
-      "keywords": ["anticalcare", "anti calcare", "limescale", "anticalcaire", "anti calcaire", "calcare", "kalk", "antical", "bagno", "bathroom", "salle de bain", "badreiniger", "doccia", "shower"] },
-    { "id": "specchio", "room": "bagno", "title": "Specchio e vetri",
-      "gesto": "Qui puliamo specchi e vetri. Un vetri a base di alcol si asciuga senza aloni: non servono profumi forti.",
-      "keywords": ["vetri", "vetro", "glass", "vitres", "vitre", "glasreiniger", "cristales", "specchi", "mirror", "ruiten"] },
-
-    { "id": "lavatrice", "room": "lavanderia", "title": "Lavatrice",
-      "gesto": "Qui laviamo il bucato. Rispetta le dosi: più detersivo non lava meglio, resta solo nei tessuti e sulla pelle.",
-      "keywords": ["lavatrice", "bucato", "laundry", "lessive", "waschmittel", "detergente ropa", "wasmiddel", "detersivo liquido", "pods", "capsules lessive"],
-      "exclude": ["ammorbidente", "softener", "adoucissant", "weichspul", "suavizante", "wasverzachter"] },
-    { "id": "ammorbidente", "room": "lavanderia", "title": "Ammorbidente e smacchiatori",
-      "gesto": "Qui ammorbidiamo e smacchiamo. L'ammorbidente è il prodotto più facile da togliere: un po' d'aceto nella vaschetta fa lo stesso lavoro.",
-      "keywords": ["ammorbidente", "softener", "adoucissant", "weichspul", "suavizante", "wasverzachter", "smacchiatore", "stain remover", "detachant", "fleckentferner", "quitamanchas", "candeggina", "bleach", "javel", "percarbonato"] },
-
-    { "id": "aria", "room": "camera", "title": "Profumatori per ambienti",
-      "gesto": "Qui profumiamo l'aria. Spray, diffusori e candele profumate rilasciano sostanze che respiriamo tutta la notte: la scelta migliore è aprire la finestra ogni mattina.",
-      "keywords": ["profumatore", "deodorante per ambienti", "air freshener", "desodorisant", "diffusore", "diffuseur", "raumduft", "ambientador"],
-      "curated": ["Air Wick", "Glade", "Febreze", "Ambi Pur", "Method", "Ecozone"] },
-    { "id": "tessuti", "room": "camera", "title": "Tessuti e materasso",
-      "gesto": "Qui rinfreschiamo lenzuola, tende e materasso. Gli spray per tessuti coprono gli odori ma non li tolgono: meglio lavare e arieggiare.",
-      "keywords": ["tessuti", "fabric", "textile", "antiacaro", "acari", "mites", "spray tessuti"],
-      "curated": ["Febreze", "Vanish", "Lenor", "Ecover", "Bio-D"] },
-    { "id": "mobili", "room": "camera", "title": "Mobili in legno",
-      "gesto": "Qui spolveriamo e lucidiamo i mobili. Un panno appena umido basta quasi sempre: i lucidanti spray servono raramente.",
-      "keywords": ["mobili", "furniture", "meubles", "legno", "wood", "bois", "mobel", "muebles"],
-      "curated": ["Pledge", "Method", "Emulsio", "Astonish"] },
-
-    { "id": "esterni", "room": "balcone", "title": "Pavimento esterno",
-      "gesto": "Qui laviamo il pavimento del balcone. L'acqua finisce negli scarichi e nelle piante sotto: scegli prodotti delicati e biodegradabili.",
-      "keywords": ["esterno", "esterni", "exterieur", "outdoor", "terrazzo", "terrasse", "balcone"],
-      "curated": ["Mr Muscle", "Ecover", "Astonish", "Bio-D"] },
-    { "id": "zanzare", "room": "balcone", "title": "Zanzare",
-      "gesto": "Qui teniamo lontane le zanzare. Gli insetticidi spray colpiscono anche api e altri insetti utili: zanzariere e piante come la citronella sono la prima difesa.",
-      "keywords": ["zanzare", "mosquito", "moustique", "insetticida", "insecticide", "repellent", "repellente", "antizanzare"],
-      "curated": ["Raid", "Off!", "Autan", "Baygon", "Vape", "Zig Zag"] },
-    { "id": "vasi", "room": "balcone", "title": "Piante in vaso",
-      "gesto": "Qui nutriamo le piante in vaso. Un buon terriccio e il compost bastano spesso: i concimi chimici vanno dosati con attenzione.",
-      "keywords": ["concime", "fertilizzante", "fertilizer", "engrais", "dunger", "abono", "terriccio"],
-      "curated": ["Compo", "Cifo", "Vigorplant", "Substral", "Gesal"] },
-
-    { "id": "concimi", "room": "giardino", "title": "Prato e concimi",
-      "gesto": "Qui curiamo il prato e l'orto. Compost, sfalci lasciati sul prato e macerati di ortica nutrono il terreno senza chimica.",
-      "keywords": ["concime prato", "lawn", "gazon", "rasen"],
-      "curated": ["Compo", "Substral", "Gesal", "Cifo", "Vigorplant", "Scotts"] },
-    { "id": "antiparassitari", "room": "giardino", "title": "Antiparassitari e diserbanti",
-      "gesto": "Qui difendiamo le piante da insetti ed erbacce. Attenzione: per legge i principi attivi dei pesticidi devono superare studi tossicologici che possono includere test sugli animali, quindi nessun antiparassitario chimico è davvero cruelty-free. Le alternative: rimuovere le erbacce a mano, coccinelle contro gli afidi, sapone molle diluito.",
-      "law": { "text": "Regolamento (CE) 1107/2009, art. 62: test sui vertebrati solo come ultima risorsa, ma richiesti quando non ci sono alternative", "url": "https://legislation.gov.uk/eur/2009/1107/article/62/adopted" },
-      "keywords": ["antiparassitario", "pesticide", "insetticida", "diserbante", "herbicide", "desherbant", "unkrautvernichter", "lumachicida", "fungicida"],
-      "curated": ["Bayer Garden", "Compo", "Gesal", "Raid", "Baygon", "Roundup"] }
-  ]
+ "_nota": "Porta Casa: tappe del tour e punti cliccabili. Per ogni zona le marche vendute in Italia (scelte a mano, 30/11/2026) con una riga su cosa fanno. Il 'perché' (migliore/peggiore/non verificabile) lo calcola build_catalog.py dalle liste con fonte in config/. Dove comprare le migliori: config/shops.json.",
+ "checked": "30/11/2026",
+ "rooms": [
+  {
+   "id": "esterno",
+   "name": "La casa",
+   "intro": "Benvenuto. Facciamo un giro della casa, stanza per stanza: in ogni punto ti dico cosa serve e quali marche scegliere."
+  },
+  {
+   "id": "ingresso",
+   "name": "Ingresso",
+   "intro": "Tutto parte da qui: il pavimento è la superficie più grande della casa."
+  },
+  {
+   "id": "cucina",
+   "name": "Cucina",
+   "intro": "La stanza dove si usano più detersivi: piatti, piani di lavoro, forno."
+  },
+  {
+   "id": "bagno",
+   "name": "Bagno",
+   "intro": "Calcare, vetri e sanitari: qui i prodotti sono spesso i più aggressivi."
+  },
+  {
+   "id": "lavanderia",
+   "name": "Lavanderia",
+   "intro": "Quello che usi qui finisce sulla pelle attraverso i vestiti."
+  },
+  {
+   "id": "camera",
+   "name": "Camera da letto",
+   "intro": "Aria, tessuti e mobili: i prodotti che respiri mentre dormi."
+  },
+  {
+   "id": "balcone",
+   "name": "Balcone",
+   "intro": "Fuori casa: pavimenti esterni, piante in vaso e zanzare."
+  },
+  {
+   "id": "giardino",
+   "name": "Giardino",
+   "intro": "Prato, orto e piante: qui la scelta più gentile spesso è non usare prodotti chimici."
+  }
+ ],
+ "zones": [
+  {
+   "id": "pavimenti",
+   "room": "ingresso",
+   "title": "Pavimenti",
+   "gesto": "Qui laviamo i pavimenti. Basta poco prodotto nell'acqua calda: i detergenti concentrati lasciano residui che poi calpestiamo e che respirano bambini e animali.",
+   "search": "detersivo pavimenti",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Detergente pavimenti ecologico, certificato ICEA."
+    },
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Biolavo multiuso per pavimenti, piastrelle e legno."
+    },
+    {
+     "name": "Casa Verde (Naturerb)",
+     "cosa": "Detersivi ecologici per la casa dell'azienda italiana Icom."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Sapone per pavimenti a base vegetale."
+    },
+    {
+     "name": "Mastro Lindo",
+     "cosa": "Detersivo per pavimenti tra i più diffusi nei supermercati."
+    },
+    {
+     "name": "Swiffer",
+     "cosa": "Panni e scope usa e getta per pavimenti."
+    },
+    {
+     "name": "Pronto",
+     "cosa": "Detergenti e spray per pavimenti in legno e parquet."
+    },
+    {
+     "name": "Lysoform",
+     "cosa": "Detergente igienizzante per pavimenti e superfici."
+    },
+    {
+     "name": "Chanteclair",
+     "cosa": "Detersivi per pavimenti e multiuso italiani."
+    },
+    {
+     "name": "Emulsio",
+     "cosa": "Detergenti per pavimenti in legno, cotto e marmo."
+    },
+    {
+     "name": "Winni's",
+     "cosa": "Detergenti ecologici per pavimenti, marca italiana."
+    }
+   ]
+  },
+  {
+   "id": "tavolo",
+   "room": "cucina",
+   "title": "Tavolo e piani di lavoro",
+   "gesto": "Qui puliamo il tavolo e i piani dove prepariamo il cibo. Meglio un detergente multiuso delicato e un panno in microfibra: i disinfettanti forti non servono ogni giorno.",
+   "search": "detergente multiuso",
+   "brands": [
+    {
+     "name": "Dr. Bronner's",
+     "cosa": "Sapone di Castiglia: diluito in acqua pulisce tavolo e piani."
+    },
+    {
+     "name": "Ecosì",
+     "cosa": "Multiuso ecologico per superfici della cucina."
+    },
+    {
+     "name": "Allegro Natura",
+     "cosa": "Detergenti biodegradabili da materie prime vegetali."
+    },
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Biolavo multiuso per superfici lavabili."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Spray multisuperficie a base vegetale."
+    },
+    {
+     "name": "Mr Muscle",
+     "cosa": "Spray multiuso e sgrassatori per la cucina."
+    },
+    {
+     "name": "Cif",
+     "cosa": "Spray e creme multiuso per cucina e bagno."
+    },
+    {
+     "name": "Chanteclair",
+     "cosa": "Sgrassatore e multiuso tra i più venduti in Italia."
+    },
+    {
+     "name": "Lysoform",
+     "cosa": "Spray igienizzante per superfici."
+    },
+    {
+     "name": "Ace",
+     "cosa": "Spray igienizzanti e candeggina per la casa."
+    },
+    {
+     "name": "Winni's",
+     "cosa": "Multiuso ecologico, marca italiana."
+    }
+   ]
+  },
+  {
+   "id": "lavello",
+   "room": "cucina",
+   "title": "Lavello e piatti a mano",
+   "gesto": "Qui laviamo i piatti a mano. Il detersivo resta in piccola parte sulle stoviglie: conta scegliere bene.",
+   "search": "detersivo piatti",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Detersivo piatti a mano ecologico, certificato ICEA."
+    },
+    {
+     "name": "Allegro Natura",
+     "cosa": "Detersivo piatti biodegradabile da materie prime vegetali."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Detersivo piatti a base vegetale."
+    },
+    {
+     "name": "Fairy",
+     "cosa": "Detersivo piatti a mano tra i più venduti."
+    },
+    {
+     "name": "Svelto",
+     "cosa": "Detersivo piatti a mano molto diffuso nei supermercati."
+    },
+    {
+     "name": "Pril",
+     "cosa": "Detersivo piatti a mano."
+    },
+    {
+     "name": "Nelsen",
+     "cosa": "Detersivo piatti a mano."
+    },
+    {
+     "name": "Winni's",
+     "cosa": "Detersivo piatti ecologico, marca italiana."
+    }
+   ]
+  },
+  {
+   "id": "lavastoviglie",
+   "room": "cucina",
+   "title": "Lavastoviglie",
+   "gesto": "Qui carichiamo la lavastoviglie. Pastiglie e gel tutto-in-uno sono comodi, ma spesso contengono più profumi e coloranti del necessario.",
+   "search": "pastiglie lavastoviglie",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Detersivo per lavastoviglie ecologico, certificato ICEA."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Pastiglie per lavastoviglie a base vegetale."
+    },
+    {
+     "name": "Finish",
+     "cosa": "Pastiglie e gel per lavastoviglie, tra i più venduti."
+    },
+    {
+     "name": "Fairy",
+     "cosa": "Pastiglie per lavastoviglie."
+    },
+    {
+     "name": "Calgon",
+     "cosa": "Anticalcare per lavatrice e lavastoviglie."
+    },
+    {
+     "name": "Pril",
+     "cosa": "Pastiglie per lavastoviglie."
+    },
+    {
+     "name": "Svelto",
+     "cosa": "Pastiglie e gel per lavastoviglie."
+    },
+    {
+     "name": "Winni's",
+     "cosa": "Pastiglie per lavastoviglie ecologiche, marca italiana."
+    }
+   ]
+  },
+  {
+   "id": "fornelli",
+   "room": "cucina",
+   "title": "Piano cottura e forno",
+   "gesto": "Qui sgrassiamo fornelli e forno. Gli sgrassatori sono tra i prodotti più aggressivi della casa: usali poco e con la finestra aperta.",
+   "search": "sgrassatore",
+   "brands": [
+    {
+     "name": "Dr. Bronner's",
+     "cosa": "Sapone di Castiglia: concentrato sgrassa piani e fornelli."
+    },
+    {
+     "name": "Ecosì",
+     "cosa": "Sgrassatore ecologico, certificato ICEA."
+    },
+    {
+     "name": "Mr Muscle",
+     "cosa": "Spray per forno e sgrassatori."
+    },
+    {
+     "name": "Cillit Bang",
+     "cosa": "Sgrassatori e anticalcare spray."
+    },
+    {
+     "name": "Chanteclair",
+     "cosa": "Sgrassatore universale, tra i più venduti in Italia."
+    },
+    {
+     "name": "Smac",
+     "cosa": "Sgrassatori e detergenti per acciaio e piani cottura."
+    },
+    {
+     "name": "Cif",
+     "cosa": "Creme e spray per piano cottura."
+    }
+   ]
+  },
+  {
+   "id": "wc",
+   "room": "bagno",
+   "title": "WC",
+   "gesto": "Qui puliamo il WC. Candeggina e acidi forti non vanno mai mescolati: basta un prodotto, usato regolarmente.",
+   "search": "detergente wc",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Detergente WC ecologico, certificato ICEA."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Detergente WC a base vegetale."
+    },
+    {
+     "name": "Harpic",
+     "cosa": "Gel e detergenti per WC."
+    },
+    {
+     "name": "Duck",
+     "cosa": "Gel e tavolette per WC."
+    },
+    {
+     "name": "WC Net",
+     "cosa": "Gel, polveri e tavolette per WC."
+    },
+    {
+     "name": "Domestos",
+     "cosa": "Gel igienizzante per WC."
+    },
+    {
+     "name": "Ace",
+     "cosa": "Candeggina e gel per il bagno."
+    }
+   ]
+  },
+  {
+   "id": "doccia",
+   "room": "bagno",
+   "title": "Doccia e rubinetti",
+   "gesto": "Qui togliamo il calcare da doccia, lavandino e rubinetti. L'aceto diluito funziona su molte superfici, ma non su marmo e pietra.",
+   "search": "anticalcare bagno",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Anticalcare ecologico per il bagno, certificato ICEA."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Detergente bagno anticalcare a base vegetale."
+    },
+    {
+     "name": "Viakal",
+     "cosa": "Anticalcare spray per bagno e rubinetti, molto diffuso."
+    },
+    {
+     "name": "Cillit Bang",
+     "cosa": "Anticalcare spray."
+    },
+    {
+     "name": "Smac",
+     "cosa": "Anticalcare per bagno e rubinetteria."
+    },
+    {
+     "name": "Chanteclair",
+     "cosa": "Anticalcare per il bagno."
+    }
+   ]
+  },
+  {
+   "id": "specchio",
+   "room": "bagno",
+   "title": "Specchio e vetri",
+   "gesto": "Qui puliamo specchi e vetri. Un vetri a base di alcol si asciuga senza aloni: non servono profumi forti.",
+   "search": "detergente vetri",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Detergente vetri ecologico, certificato ICEA."
+    },
+    {
+     "name": "Allegro Natura",
+     "cosa": "Detergenti biodegradabili per la casa, anche per vetri."
+    },
+    {
+     "name": "Mr Muscle",
+     "cosa": "Spray per vetri e specchi."
+    },
+    {
+     "name": "Glassex",
+     "cosa": "Spray per vetri e specchi, molto diffuso."
+    },
+    {
+     "name": "Vetril",
+     "cosa": "Spray per vetri e superfici."
+    },
+    {
+     "name": "Chanteclair",
+     "cosa": "Detergente vetri."
+    }
+   ]
+  },
+  {
+   "id": "lavatrice",
+   "room": "lavanderia",
+   "title": "Lavatrice",
+   "gesto": "Qui laviamo il bucato. Rispetta le dosi: più detersivo non lava meglio, resta solo nei tessuti e sulla pelle.",
+   "search": "detersivo lavatrice",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Detersivo bucato ecologico, certificato ICEA."
+    },
+    {
+     "name": "Allegro Natura",
+     "cosa": "Detersivo bucato biodegradabile da materie prime vegetali."
+    },
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Detersivi per il bucato della linea Biolavo."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Detersivo liquido per bucato a base vegetale."
+    },
+    {
+     "name": "Dash",
+     "cosa": "Detersivo per lavatrice tra i più venduti in Italia."
+    },
+    {
+     "name": "Ariel",
+     "cosa": "Detersivo e capsule per lavatrice."
+    },
+    {
+     "name": "Dixan",
+     "cosa": "Detersivo per lavatrice molto diffuso."
+    },
+    {
+     "name": "Bio Presto",
+     "cosa": "Detersivo per lavatrice."
+    },
+    {
+     "name": "Omino Bianco",
+     "cosa": "Detersivo per lavatrice italiano."
+    },
+    {
+     "name": "Perlana",
+     "cosa": "Detersivo per capi delicati e colorati."
+    },
+    {
+     "name": "Winni's",
+     "cosa": "Detersivo bucato ecologico, marca italiana."
+    }
+   ]
+  },
+  {
+   "id": "ammorbidente",
+   "room": "lavanderia",
+   "title": "Ammorbidente e smacchiatori",
+   "gesto": "Qui ammorbidiamo e smacchiamo. L'ammorbidente è il prodotto più facile da togliere: un po' d'aceto nella vaschetta fa lo stesso lavoro.",
+   "search": "ammorbidente ecologico",
+   "brands": [
+    {
+     "name": "Ecosì",
+     "cosa": "Ammorbidente ecologico, certificato ICEA."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Ammorbidente a base vegetale."
+    },
+    {
+     "name": "Lenor",
+     "cosa": "Ammorbidente profumato tra i più venduti."
+    },
+    {
+     "name": "Vanish",
+     "cosa": "Smacchiatore per bucato."
+    },
+    {
+     "name": "Napisan",
+     "cosa": "Additivo igienizzante per bucato."
+    },
+    {
+     "name": "Coccolino",
+     "cosa": "Ammorbidente molto diffuso."
+    },
+    {
+     "name": "Vernel",
+     "cosa": "Ammorbidente."
+    },
+    {
+     "name": "Ace",
+     "cosa": "Candeggina e smacchiatori per bucato."
+    }
+   ]
+  },
+  {
+   "id": "aria",
+   "room": "camera",
+   "title": "Profumatori per ambienti",
+   "gesto": "Qui profumiamo l'aria. Spray, diffusori e candele profumate rilasciano sostanze che respiriamo tutta la notte: la scelta migliore è aprire la finestra ogni mattina.",
+   "search": "profumatore ambiente naturale",
+   "brands": [
+    {
+     "name": "Air Wick",
+     "cosa": "Diffusori elettrici e spray per ambienti."
+    },
+    {
+     "name": "Glade",
+     "cosa": "Spray e diffusori per ambienti."
+    },
+    {
+     "name": "Febreze",
+     "cosa": "Spray per eliminare gli odori da aria e tessuti."
+    },
+    {
+     "name": "Ambi Pur",
+     "cosa": "Profumatori per ambienti e auto."
+    },
+    {
+     "name": "Muha",
+     "cosa": "Diffusori e bastoncini profumati per la casa."
+    }
+   ]
+  },
+  {
+   "id": "tessuti",
+   "room": "camera",
+   "title": "Tessuti e materasso",
+   "gesto": "Qui rinfreschiamo lenzuola, tende e materasso. Gli spray per tessuti coprono gli odori ma non li tolgono: meglio lavare e arieggiare.",
+   "search": "spray tessuti naturale",
+   "brands": [
+    {
+     "name": "Ecover",
+     "cosa": "Detersivi e ammorbidenti a base vegetale per lenzuola e tende."
+    },
+    {
+     "name": "Ecosì",
+     "cosa": "Detersivi ecologici per il bucato di lenzuola e tende."
+    },
+    {
+     "name": "Febreze",
+     "cosa": "Spray per rinfrescare tessuti e materassi."
+    },
+    {
+     "name": "Vanish",
+     "cosa": "Smacchiatori per tessuti e tappeti."
+    },
+    {
+     "name": "Lenor",
+     "cosa": "Ammorbidenti e profumatori per tessuti."
+    }
+   ]
+  },
+  {
+   "id": "mobili",
+   "room": "camera",
+   "title": "Mobili in legno",
+   "gesto": "Qui spolveriamo e lucidiamo i mobili. Un panno appena umido basta quasi sempre: i lucidanti spray servono raramente.",
+   "search": "detergente legno",
+   "brands": [
+    {
+     "name": "Dr. Bronner's",
+     "cosa": "Sapone di Castiglia: molto diluito pulisce mobili e superfici."
+    },
+    {
+     "name": "Pronto",
+     "cosa": "Spray per spolverare e lucidare i mobili, molto diffuso."
+    },
+    {
+     "name": "Emulsio",
+     "cosa": "Cere e detergenti per mobili in legno."
+    }
+   ]
+  },
+  {
+   "id": "esterni",
+   "room": "balcone",
+   "title": "Pavimento esterno",
+   "gesto": "Qui laviamo il pavimento del balcone. L'acqua finisce negli scarichi e nelle piante sotto: scegli prodotti delicati e biodegradabili.",
+   "search": "detergente pavimenti esterni",
+   "brands": [
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Biolavo multiuso per pavimenti e piastrelle."
+    },
+    {
+     "name": "Ecosì",
+     "cosa": "Detergenti pavimenti ecologici."
+    },
+    {
+     "name": "Ecover",
+     "cosa": "Sapone per pavimenti a base vegetale."
+    },
+    {
+     "name": "Mr Muscle",
+     "cosa": "Sgrassatori anche per superfici esterne."
+    },
+    {
+     "name": "Chanteclair",
+     "cosa": "Sgrassatore universale."
+    }
+   ]
+  },
+  {
+   "id": "zanzare",
+   "room": "balcone",
+   "title": "Zanzare",
+   "gesto": "Qui teniamo lontane le zanzare. Gli insetticidi spray colpiscono anche api e altri insetti utili: zanzariere e piante come la citronella sono la prima difesa.",
+   "search": "antizanzare naturale",
+   "brands": [
+    {
+     "name": "Raid",
+     "cosa": "Insetticidi spray e diffusori antizanzare."
+    },
+    {
+     "name": "Off!",
+     "cosa": "Repellenti antizanzare per la pelle."
+    },
+    {
+     "name": "Autan",
+     "cosa": "Repellenti antizanzare per la pelle."
+    },
+    {
+     "name": "Baygon",
+     "cosa": "Insetticidi spray."
+    },
+    {
+     "name": "Vape",
+     "cosa": "Diffusori e piastrine antizanzare, marca italiana."
+    },
+    {
+     "name": "Zig Zag",
+     "cosa": "Zampironi e insetticidi antizanzare."
+    }
+   ]
+  },
+  {
+   "id": "vasi",
+   "room": "balcone",
+   "title": "Piante in vaso",
+   "gesto": "Qui nutriamo le piante in vaso. Un buon terriccio e il compost bastano spesso: i concimi chimici vanno dosati con attenzione.",
+   "search": "concime piante biologico",
+   "brands": [
+    {
+     "name": "Compo",
+     "cosa": "Concimi e terricci per piante in vaso."
+    },
+    {
+     "name": "Cifo",
+     "cosa": "Concimi liquidi e granulari, marca italiana."
+    },
+    {
+     "name": "Vigorplant",
+     "cosa": "Terricci e concimi, marca italiana."
+    },
+    {
+     "name": "Substral",
+     "cosa": "Concimi per piante da balcone."
+    },
+    {
+     "name": "Gesal",
+     "cosa": "Concimi e prodotti per la cura delle piante."
+    }
+   ]
+  },
+  {
+   "id": "concimi",
+   "room": "giardino",
+   "title": "Prato e concimi",
+   "gesto": "Qui curiamo il prato e l'orto. Compost, sfalci lasciati sul prato e macerati di ortica nutrono il terreno senza chimica.",
+   "search": "concime organico prato",
+   "brands": [
+    {
+     "name": "Compo",
+     "cosa": "Concimi per prato e orto."
+    },
+    {
+     "name": "Substral",
+     "cosa": "Concimi per prato."
+    },
+    {
+     "name": "Gesal",
+     "cosa": "Concimi per prato e giardino."
+    },
+    {
+     "name": "Cifo",
+     "cosa": "Concimi per orto e giardino, marca italiana."
+    },
+    {
+     "name": "Vigorplant",
+     "cosa": "Terricci e concimi, marca italiana."
+    }
+   ]
+  },
+  {
+   "id": "antiparassitari",
+   "room": "giardino",
+   "title": "Antiparassitari e diserbanti",
+   "gesto": "Qui difendiamo le piante da insetti ed erbacce. Attenzione: per legge i principi attivi dei pesticidi devono superare studi tossicologici che possono includere test sugli animali, quindi nessun antiparassitario chimico è davvero cruelty-free. Le alternative: rimuovere le erbacce a mano, coccinelle contro gli afidi, sapone molle diluito.",
+   "law": {
+    "text": "Regolamento (CE) 1107/2009, art. 62: test sui vertebrati solo come ultima risorsa, ma richiesti quando non ci sono alternative",
+    "url": "https://legislation.gov.uk/eur/2009/1107/article/62/adopted"
+   },
+   "search": "antiparassitario naturale",
+   "brands": [
+    {
+     "name": "Raid",
+     "cosa": "Insetticidi, anche per esterni."
+    },
+    {
+     "name": "Baygon",
+     "cosa": "Insetticidi spray."
+    },
+    {
+     "name": "Compo",
+     "cosa": "Antiparassitari e diserbanti per giardino."
+    },
+    {
+     "name": "Gesal",
+     "cosa": "Antiparassitari e diserbanti per giardino."
+    },
+    {
+     "name": "Bayer Garden",
+     "cosa": "Antiparassitari per piante e giardino."
+    },
+    {
+     "name": "Roundup",
+     "cosa": "Diserbante."
+    }
+   ]
+  }
+ ]
 }

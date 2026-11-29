@@ -1,0 +1,67 @@
+{
+ "_nota": "Dove comprare le marche migliori. Solo negozi verificati (pagina della marca trovata) che vendono o spediscono in Italia. Il bottone Amazon.it apre una ricerca, non garantisce la disponibilità.",
+ "checked": "30/11/2026",
+ "brands": {
+  "Ecover": {
+   "site": "https://www.ecover.com",
+   "shops": [
+    {
+     "name": "Nutritienda (spedisce in Italia)",
+     "url": "https://www.nutritienda.com/it/ecover/detergente-liquido"
+    },
+    {
+     "name": "British Essentials",
+     "url": "https://us.britishessentials.com/it/collections/ecover"
+    }
+   ]
+  },
+  "Dr. Bronner's": {
+   "site": "https://www.drbronner.com",
+   "shops": [
+    {
+     "name": "Ecco Verde",
+     "url": "https://www.ecco-verde.it/dr-bronners-magic-soaps-all-one"
+    }
+   ]
+  },
+  "Ecosì": {
+   "site": "https://www.ecosi.it",
+   "shops": [
+    {
+     "name": "Macrolibrarsi",
+     "url": "https://www.macrolibrarsi.it/marche/_ecosi.php"
+    }
+   ]
+  },
+  "Allegro Natura": {
+   "site": "https://www.allegronatura.it",
+   "shops": [
+    {
+     "name": "Ecco Verde",
+     "url": "https://www.ecco-verde.it/allegro-natura"
+    }
+   ]
+  },
+  "Argital (Biolavo)": {
+   "site": "https://www.argital.it",
+   "shops": [
+    {
+     "name": "Argital Shop",
+     "url": "https://www.argital.it"
+    },
+    {
+     "name": "Tuttofarma",
+     "url": "https://www.tuttofarma.it/disinfettanti-per-superfici-e-ambienti/120807-biolavo-multiuso-1000-ml-8018968010469.html"
+    }
+   ]
+  },
+  "Casa Verde (Naturerb)": {
+   "site": "https://www.icom.bio",
+   "shops": []
+  },
+  "Le Erbe di Brillor": {
+   "site": "https://www.icom.bio",
+   "shops": []
+  }
+ }
+}

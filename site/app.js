@@ -63,10 +63,10 @@ async function openDoor(id) {
   try {
     const [data, mod] = await Promise.all([
       fetch('data/casa.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('dati'); return r.json(); }),
-      import('./casa3d.js?v=4')
+      import('./casa3d.js?v=9')
     ]);
     if (location.hash !== '#/porta/' + id) return;
-    current = mod.mountCasa(sceneEl, data, { onExit: () => { location.hash = '#/'; } });
+    current = await mod.mountCasa(sceneEl, data, { onExit: () => { location.hash = '#/'; } });
   } catch (e) {
     sceneEl.innerHTML = `<div class="scene-loading"><b>Non riesco ad aprire la porta</b><span class="muted small">Controlla la connessione e riprova.</span><a class="btn secondary" href="#/">Torna alle porte</a></div>`;
   }
