@@ -30,7 +30,7 @@ const STOPS = [
   { room: 'bagno', pos: [4.3, 6.4, 8.4], target: [4.1, 0.4, 1.9] },
   { room: 'lavanderia', pos: [-11.5, 6.6, -1.6], target: [-4.0, 0.4, -2.1] },
   { room: 'camera', pos: [2.1, 7.0, 4.4], target: [2.1, 0.4, -2.1] },
-  { room: 'balcone', pos: [7.6, 9.2, 14.2], target: [0, 5.2, 1.8], outside: true },
+  { room: 'balcone', pos: [8.2, 8.8, 14.6], target: [0, 4.8, 1.8], outside: true },
   { room: 'giardino', pos: [-10.8, 7.2, 13.5], target: [-11, 0.2, 2.2], outside: true }
 ];
 
@@ -41,7 +41,7 @@ const ANCHORS = {
   wc: [2.75, 0.75, 0.45], doccia: [5.25, 1.3, 0.85], specchio: [2.35, 1.45, 2.9],
   lavatrice: [-5.35, 1.05, -3.35], ammorbidente: [-3.0, 1.45, -3.65],
   aria: [0.75, 0.95, -3.55], tessuti: [2.4, 0.75, -2.6], mobili: [5.4, 1.15, -3.55],
-  esterni: [0.2, 4.66, 2.95], zanzare: [-0.85, 5.25, 2.65], vasi: [1.15, 5.3, 2.95],
+  esterni: [0.2, 4.36, 2.95], zanzare: [-0.85, 4.95, 2.65], vasi: [1.15, 5.0, 2.95],
   concimi: [-11.6, 0.6, 0.6], antiparassitari: [-10.2, 0.5, 5.3]
 };
 
@@ -278,7 +278,7 @@ export async function mountCasa(container, data, { onExit } = {}) {
     g.rotation.y = Math.PI / 2; g.position.set(x - WALL_T / 2, WALL_H, 0);
     add(g, roof);
   });
-  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.7), roofMat); chim.position.set(3.2, WALL_H + 1.9, -1.2); add(chim, roof);
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.7), roofMat); chim.position.set(4.6, WALL_H + 1.6, -1.6); add(chim, roof);
 
   /* ---------- Ingresso ---------- */
   box(1.8, 0.02, 2.4, COL.rug, 0.5, 0.05, 2.2, { r: 0, cast: false });
@@ -371,43 +371,55 @@ export async function mountCasa(container, data, { onExit } = {}) {
     m.transparent = true; towerMats.push(m); if (!o.bump) texMats.push(m);
     return m;
   };
-  const TX = 0, TZ = 0, TS = 4.0, TB = WALL_H, TT = 7.3, FLOOR = 4.6; // centro, lato (1/3 della casa), base, cima, piano del balconcino
-  const DW = 1.4, DT = 6.7, WW = 1.6, WY0 = 5.0, WY1 = 6.4;           // portafinestra (larghezza, cima) e finestre
-  const tWall = tm(COL.wall, { bump: [1, 1.6] }), tTrim = tm(COL.white), tGlass = tm(COL.glass, { rough: 0.05 }), tRoof = tm(COL.roof, { rough: 0.75 });
+  // Torretta: larga metà della casa, la parte sopra il tetto alta come la facciata del piano terra
+  const TX = 0, TZ = 0, TW = 6.0, TD = 4.0, TB = WALL_H, FLOOR = 4.3;
+  const ROOF_AT_FRONT = WALL_H + 2.1 * (1 - (TD / 2) / 4.6);          // dove il tetto incontra la facciata della torretta
+  const TT = ROOF_AT_FRONT + WALL_H;                                     // cima dei muri
+  const DW = 1.6, DT = TT - 0.45, WW = 1.4, WY0 = FLOOR + 0.5, WY1 = TT - 0.45;
+  const tWall = tm(COL.wall, { bump: [2.4, 1.6] }), tTrim = tm(COL.white), tGlass = tm(COL.glass, { rough: 0.05 }), tRoof = tm(COL.roof, { rough: 0.75 });
   tGlass.userData.maxOpacity = 0.32;
   const tbox = (w, h, d, m, x, y, z, cast = true) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.position.set(x, y, z); return add(mesh, tower, { cast, receive: true }); };
-  const half = TS / 2;
-  // muri: dietro e lati con finestre, davanti con portafinestra sul balconcino
-  tbox(TS, TT - TB, WALL_T, tWall, TX, (TB + TT) / 2, TZ - half);
+  const hx = TW / 2, hz = TD / 2;
+  // muro dietro
+  tbox(TW, TT - TB, WALL_T, tWall, TX, (TB + TT) / 2, TZ - hz);
+  // lati con una finestra ciascuno
   [-1, 1].forEach(sx => {
-    const x = TX + sx * half;
-    tbox(WALL_T, WY0 - TB, TS, tWall, x, (TB + WY0) / 2, TZ);
-    tbox(WALL_T, TT - WY1, TS, tWall, x, (WY1 + TT) / 2, TZ);
-    tbox(WALL_T, WY1 - WY0, (TS - WW) / 2, tWall, x, (WY0 + WY1) / 2, TZ - half + (TS - WW) / 4);
-    tbox(WALL_T, WY1 - WY0, (TS - WW) / 2, tWall, x, (WY0 + WY1) / 2, TZ + half - (TS - WW) / 4);
+    const x = TX + sx * hx;
+    tbox(WALL_T, WY0 - TB, TD, tWall, x, (TB + WY0) / 2, TZ);
+    tbox(WALL_T, TT - WY1, TD, tWall, x, (WY1 + TT) / 2, TZ);
+    tbox(WALL_T, WY1 - WY0, (TD - WW) / 2, tWall, x, (WY0 + WY1) / 2, TZ - hz + (TD - WW) / 4);
+    tbox(WALL_T, WY1 - WY0, (TD - WW) / 2, tWall, x, (WY0 + WY1) / 2, TZ + hz - (TD - WW) / 4);
     tbox(0.02, WY1 - WY0, WW, tGlass, x + sx * 0.01, (WY0 + WY1) / 2, TZ, false);
     tbox(0.07, 0.07, WW + 0.1, tTrim, x + sx * 0.05, WY0 - 0.02, TZ);
   });
-  tbox((TS - DW) / 2, TT - TB, WALL_T, tWall, TX - half + (TS - DW) / 4, (TB + TT) / 2, TZ + half);
-  tbox((TS - DW) / 2, TT - TB, WALL_T, tWall, TX + half - (TS - DW) / 4, (TB + TT) / 2, TZ + half);
-  tbox(DW, FLOOR - TB, WALL_T, tWall, TX, (TB + FLOOR) / 2, TZ + half);
-  tbox(DW, TT - DT, WALL_T, tWall, TX, (DT + TT) / 2, TZ + half);
-  tbox(DW, DT - FLOOR, 0.02, tGlass, TX, (FLOOR + DT) / 2, TZ + half + 0.02, false);
-  tbox(0.05, DT - FLOOR, 0.05, tTrim, TX, (FLOOR + DT) / 2, TZ + half + 0.04);
-  tbox(TS + 0.3, 0.12, TS + 0.3, tTrim, TX, TT + 0.06, TZ);                // cornicione
-  const pyr = new THREE.Mesh(new THREE.ConeGeometry(TS * 0.84, 2.3, 4, 1), tRoof);
-  pyr.rotation.y = Math.PI / 4; pyr.position.set(TX, TT + 0.12 + 1.15, TZ); add(pyr, tower);
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), tTrim); tip.position.set(TX, TT + 2.45, TZ); add(tip, tower);
+  // facciata: portafinestra al centro e due finestre ai lati
+  const fz = TZ + hz;
+  const openings = [[-1.9, WW, WY0, WY1], [0, DW, FLOOR, DT], [1.9, WW, WY0, WY1]];
+  let cur = -hx;
+  openings.forEach(([cx, w, y0, y1]) => {
+    const l = cx - w / 2, r = cx + w / 2;
+    tbox(l - cur, TT - TB, WALL_T, tWall, TX + (cur + l) / 2, (TB + TT) / 2, fz);
+    tbox(w, y0 - TB, WALL_T, tWall, TX + cx, (TB + y0) / 2, fz);
+    tbox(w, TT - y1, WALL_T, tWall, TX + cx, (y1 + TT) / 2, fz);
+    tbox(w, y1 - y0, 0.02, tGlass, TX + cx, (y0 + y1) / 2, fz + 0.02, false);
+    tbox(0.05, y1 - y0, 0.05, tTrim, TX + cx, (y0 + y1) / 2, fz + 0.04);
+    cur = r;
+  });
+  tbox(hx - cur, TT - TB, WALL_T, tWall, TX + (cur + hx) / 2, (TB + TT) / 2, fz);
+  tbox(TW + 0.3, 0.12, TD + 0.3, tTrim, TX, TT + 0.06, TZ);                // cornicione
+  // tetto a padiglione (4 falde)
+  const pyr = new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2 * (TD + 0.5), 1.8, 4, 1), tRoof);
+  pyr.rotation.y = Math.PI / 4; pyr.scale.set((TW + 0.5) / (TD + 0.5), 1, 1); pyr.position.set(TX, TT + 0.12 + 0.9, TZ); add(pyr, tower);
   // balconcino sporgente sul davanti
-  const BW = 3.0, BD = 1.3, BZ = TZ + half + BD / 2;
+  const BW = 3.4, BD = 1.3, BZ = TZ + hz + BD / 2;
   tbox(BW, 0.12, BD, tm(0xe6e1d9, { rough: 0.6 }), TX, FLOOR - 0.06, BZ);
   [-1.1, 0, 1.1].forEach(dx => {                                           // mensole sotto
-    const br = tbox(0.1, 0.65, 0.1, tTrim, TX + dx, FLOOR - 0.42, TZ + half + 0.45);
+    const br = tbox(0.1, 0.65, 0.1, tTrim, TX + dx, FLOOR - 0.42, TZ + hz + 0.45);
     br.rotation.x = -0.6;
   });
   const railM = tm(COL.white);
   for (let dx = -BW / 2; dx <= BW / 2 + 0.01; dx += 0.4) tbox(0.04, 0.9, 0.04, railM, TX + dx, FLOOR + 0.45, BZ + BD / 2);
-  [-1, 1].forEach(sx => { for (let dz = 0; dz <= BD; dz += 0.5) tbox(0.04, 0.9, 0.04, railM, TX + sx * BW / 2, FLOOR + 0.45, TZ + half + dz); });
+  [-1, 1].forEach(sx => { for (let dz = 0; dz <= BD; dz += 0.5) tbox(0.04, 0.9, 0.04, railM, TX + sx * BW / 2, FLOOR + 0.45, TZ + hz + dz); });
   tbox(BW + 0.05, 0.05, 0.06, railM, TX, FLOOR + 0.92, BZ + BD / 2);
   [-1, 1].forEach(sx => tbox(0.06, 0.05, BD, railM, TX + sx * BW / 2, FLOOR + 0.92, BZ));
   tbox(BW, 0.7, 0.02, tGlass, TX, FLOOR + 0.45, BZ + BD / 2 - 0.02, false);
