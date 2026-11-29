@@ -1,5 +1,5 @@
 /* Pura · Porta Viso: busto scultura che ruota, con capelli raccolti. */
-import { buildHead, buildHair, facePoint } from './figura.js?v=8';
+import { buildHead, buildHair, facePoint } from './figura.js?v=10';
 export const viso = {
   id: 'viso', title: 'Viso', loading: 'Preparo il volto…', enterLabel: 'Inizia',
   background: 0xf3eee9, shadow: 6, sun: [9, 6, 5], env: 0.45, polar: [0.2, 0.62], zoom: [2.2, 14],

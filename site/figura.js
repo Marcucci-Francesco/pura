@@ -9,12 +9,15 @@ function faceRadius(x, y, z) {
   const f = Math.max(0, z) ** 1.5;
   let r = 1;
   r -= 0.13 * f * (G(x, y, -0.34, 0.12, 0.17, 0.11) + G(x, y, 0.34, 0.12, 0.17, 0.11));     // orbite
-  r += 0.07 * f * (G(x, y, -0.34, 0.11, 0.085, 0.06) + G(x, y, 0.34, 0.11, 0.085, 0.06));   // palpebre
+  r -= 0.02 * f * (G(x, y, -0.34, 0.11, 0.08, 0.05) + G(x, y, 0.34, 0.11, 0.08, 0.05));   // spazio per il bulbo
   r += 0.07 * f * (G(x, y, -0.32, 0.27, 0.2, 0.05) + G(x, y, 0.32, 0.27, 0.2, 0.05));     // arcate sopracciliari
   r += f * (0.08 * G(x, y, 0, 0.06, 0.065, 0.2) + 0.25 * G(x, y, 0, -0.17, 0.085, 0.085));  // naso
-  r += 0.07 * f * (G(x, y, -0.1, -0.22, 0.05, 0.04) + G(x, y, 0.1, -0.22, 0.05, 0.04));   // narici
+  r += 0.08 * f * (G(x, y, -0.11, -0.22, 0.05, 0.04) + G(x, y, 0.11, -0.22, 0.05, 0.04));   // ali del naso
+  r -= 0.05 * f * (G(x, y, -0.065, -0.245, 0.025, 0.018) + G(x, y, 0.065, -0.245, 0.025, 0.018)); // narici
+  r -= 0.018 * f * G(x, y, 0, -0.33, 0.025, 0.06);                                            // solco sopra il labbro
+  r += 0.012 * f * (G(x, y, -0.035, -0.33, 0.012, 0.06) + G(x, y, 0.035, -0.33, 0.012, 0.06)); // creste del solco
   r += f * (0.09 * G(x, y, 0, -0.42, 0.16, 0.035) + 0.1 * G(x, y, 0, -0.5, 0.14, 0.042)); // labbra
-  r -= 0.04 * f * G(x, y, 0, -0.46, 0.17, 0.012);                                        // rima della bocca
+  r -= 0.05 * f * G(x, y, 0, -0.46, 0.18, 0.012);                                        // rima della bocca
   r += 0.17 * f * G(x, y, 0, -0.76, 0.16, 0.09);                                          // mento pronunciato
   const fs = Math.max(0, z) ** 0.6;
   r += 0.07 * fs * (G(x, y, -0.62, -0.52, 0.14, 0.16) + G(x, y, 0.62, -0.52, 0.14, 0.16));  // angoli della mandibola
@@ -60,6 +63,7 @@ export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true, ears
       paint(c, 0xe2b9b5, 0.8 * f * G(x, y, 0, -0.46, 0.2, 0.075));                                         // labbra naturali
       paint(c, 0xd9cfc3, 0.5 * f * (G(x, y, -0.32, 0.275, 0.17, 0.022) + G(x, y, 0.32, 0.275, 0.17, 0.022)));
     }
+    paint(c, 0x9b8c80, 0.6 * f * (G(x, y, -0.065, -0.245, 0.02, 0.014) + G(x, y, 0.065, -0.245, 0.02, 0.014))); // narici in ombra
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -68,6 +72,7 @@ export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true, ears
   K.texMats.push(skin);
   add(new THREE.Mesh(g, skin), group);
   const plain = K.mat(SKIN, { rough: 0.55 });
+  buildEyes(K, group, makeup);
   if (ears) [-1, 1].forEach(s => {                                  // orecchie
     const e = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), plain);
     e.scale.set(0.09, 0.26, 0.17); e.position.set(s * 0.8, 0.02, -0.06); e.rotation.y = s * 0.25; add(e, group);
@@ -80,6 +85,52 @@ export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true, ears
     const ped2 = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.14, 64), K.mat(0xdedad3, { rough: 0.7 })); ped2.position.set(0, -2.92, -0.12); add(ped2, group);
   }
   return group;
+}
+
+// Texture dell'occhio disegnata al volo: sclera, iride con raggi, pupilla, riflesso
+let eyeTex = null;
+function eyeTexture(THREE) {
+  if (eyeTex) return eyeTex;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f7f4ee'; g.fillRect(0, 0, 512, 256);
+  const cx = 128, cy = 128;                                      // davanti del bulbo (u = 0.25)
+  const rad = g.createRadialGradient(cx, cy, 6, cx, cy, 36);
+  rad.addColorStop(0, '#3a2a20'); rad.addColorStop(0.45, '#6b5440'); rad.addColorStop(0.85, '#8a7058'); rad.addColorStop(1, '#4a3a30');
+  g.fillStyle = rad; g.beginPath(); g.arc(cx, cy, 36, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(40,28,20,.35)'; g.lineWidth = 1;
+  for (let a = 0; a < Math.PI * 2; a += 0.18) { g.beginPath(); g.moveTo(cx + Math.cos(a) * 15, cy + Math.sin(a) * 15); g.lineTo(cx + Math.cos(a) * 33, cy + Math.sin(a) * 33); g.stroke(); }
+  g.fillStyle = '#141010'; g.beginPath(); g.arc(cx, cy, 14, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(cx - 7, cy - 8, 5, 0, Math.PI * 2); g.fill();
+  eyeTex = new THREE.CanvasTexture(c); eyeTex.colorSpace = THREE.SRGBColorSpace;
+  return eyeTex;
+}
+function buildEyes(K, group, makeup) {
+  const { THREE, add } = K;
+  const eyeM = new THREE.MeshStandardMaterial({ map: eyeTexture(THREE), roughness: 0.15 }); K.texMats.push(eyeM);
+  const lidM = K.mat(SKIN, { rough: 0.55 });
+  const lashM = K.mat(0x1d1714, { rough: 0.6 });
+  const R = 0.125;                                             // proporzione reale: l'occhio è ~1/5 della larghezza del viso
+  [-1, 1].forEach(s => {
+    const sp = facePoint(s * 0.34, 0.112, 0);
+    const c = new THREE.Vector3(sp[0], sp[1], sp[2] - 0.075);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), eyeM);
+    eye.position.copy(c); eye.rotation.y = -s * 0.06; add(eye, group, { cast: false });
+    // palpebre: calotte appena più grandi del bulbo, lasciano scoperta iride e pupilla
+    const tilt = 0.28, axis = new THREE.Vector3(0, Math.cos(tilt), Math.sin(tilt));
+    const up = new THREE.Mesh(new THREE.SphereGeometry(R * 1.1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.3), lidM);
+    up.position.copy(c); up.rotation.x = tilt; add(up, group);
+    const lo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.06, 40, 16, 0, Math.PI * 2, Math.PI * 0.74, Math.PI * 0.26), lidM);
+    lo.position.copy(c); lo.rotation.x = -0.3; add(lo, group);
+    // bordo della palpebra superiore (e ciglia nel trucco): anello sul margine della calotta
+    const rim = (radius, tube, m) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.1 * Math.sin(Math.PI * 0.3), tube, 8, 48), m);
+      ring.position.copy(c).addScaledVector(axis, R * 1.1 * Math.cos(Math.PI * 0.3));
+      ring.rotation.x = -Math.PI / 2 + tilt; add(ring, group, { cast: false });
+    };
+    rim(0, 0.012, lidM);
+    if (makeup) rim(0, 0.016, lashM);
+  });
 }
 
 /** Capelli scolpiti. style: 'bun' (raccolti) oppure 'long' (lunghi sciolti). */
@@ -188,17 +239,27 @@ export function buildMouth(K, { at = [0, 0, 0] } = {}) {
   const gum = K.mat(0xe9a1a6, { rough: 0.45 }), tooth = K.mat(0xfbf9f2, { rough: 0.25 }), tongue = K.mat(0xd9727b, { rough: 0.5 });
   const R = 1.25;
   [[0.62, 1], [-0.62, -1]].forEach(([y, s]) => {
-    const t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.3, 24, 64, Math.PI), gum);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(s > 0 ? R : R * 0.95, 0.3, 24, 64, Math.PI), gum);
     t.rotation.x = Math.PI / 2; t.scale.set(1, 1.15, 0.9); t.position.y = y; add(t, group);
-    const N = 14;
-    for (let i = 0; i < N; i++) {
-      const a = 0.12 + (Math.PI - 0.24) * (i / (N - 1));
-      const front = Math.sin(a) ** 3, w = 0.17 + 0.12 * (1 - front), h = 0.3 + 0.08 * front;
-      const th = new THREE.Mesh(new K.RoundedBoxGeometry(w, h, 0.22 + 0.1 * (1 - front), 3, 0.06), tooth);
-      th.position.set(R * Math.cos(a), y - s * (0.2 + h / 2 - 0.05), R * 1.15 * Math.sin(a));
-      th.rotation.y = Math.PI / 2 - a;
-      add(th, group);
-    }
+    // arcata a ellisse: denti uno accanto all'altro, dal centro verso il fondo, metà dentro la gengiva
+    const Rx = s > 0 ? R : R * 0.95, Rz = (s > 0 ? R : R * 0.95) * 1.15;
+    const types = [[0.25, 0.4, 0.12, 'i'], [0.2, 0.36, 0.12, 'i'], [0.21, 0.4, 0.16, 'c'], [0.21, 0.32, 0.22, 'p'], [0.21, 0.31, 0.22, 'p'], [0.3, 0.29, 0.27, 'm'], [0.29, 0.28, 0.27, 'm'], [0.27, 0.27, 0.26, 'm']];
+    const pt = (a) => new THREE.Vector3(Rx * Math.cos(a), 0, Rz * Math.sin(a));
+    [-1, 1].forEach(side => {
+      let a = Math.PI / 2, prev = pt(a);
+      types.forEach(([w, h, d, kind]) => {
+        // avanzo lungo l'ellisse finché ho percorso la larghezza del dente
+        let a2 = a, p2 = prev, len = 0;
+        while (len < w && a2 > 0.02 && a2 < Math.PI - 0.02) { a2 -= side * 0.004; const q = pt(a2); len += q.distanceTo(p2); p2 = q; }
+        const mid = (a + a2) / 2, mp = pt(mid);
+        const geo = new K.RoundedBoxGeometry(w * 1.03, h, d, 4, Math.min(w, d) * (kind === 'c' ? 0.45 : 0.32));
+        const th = new THREE.Mesh(geo, tooth);
+        th.position.set(mp.x, y - s * (0.33 + h / 2 - 0.12), mp.z);
+        th.rotation.y = Math.atan2(mp.x, mp.z / 1.15) + Math.PI;   // faccia verso l'esterno dell'arcata
+        add(th, group);
+        a = a2; prev = p2;
+      });
+    });
   });
   const tg = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), tongue);
   tg.scale.set(0.85, 0.22, 1.0); tg.position.set(0, -0.62, 0.15); add(tg, group);

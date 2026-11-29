@@ -321,7 +321,7 @@ export async function mountTour(container, data, cfg, { onExit } = {}) {
   }
   const ro = new ResizeObserver(resize); ro.observe(container);
   resize();
-  goTo(0, true);
+  goTo(+(new URLSearchParams(location.search).get('stop') || 0), true);
 
   /* ---------- Ciclo di disegno ---------- */
   const v = new THREE.Vector3();
