@@ -36,7 +36,7 @@ function viewHome() {
       <div class="door-list">${DOORS.map(d => `
         <a class="door-row ${d.ready ? '' : 'is-soon'}" href="${d.ready ? '#/porta/' + d.id : '#/'}" ${d.ready ? '' : 'aria-disabled="true"'}>
           <span class="door-row-text"><b>${d.name}</b><span class="door-sub">${d.sub}</span><span class="door-cta">${d.ready ? 'Entra' : 'In arrivo'}</span></span>
-          <span class="door-row-img" style="background-image:url('img/porta-${d.id}.jpg?v=3')" role="img" aria-label="Anteprima 3D: ${d.name}"></span>
+          <span class="door-row-img" style="background-image:url('img/porta-${d.id}.jpg?v=4')" role="img" aria-label="Anteprima 3D: ${d.name}"></span>
         </a>`).join('')}</div>
     </section>`;
 }
@@ -67,7 +67,7 @@ async function openDoor(id) {
     const [data, engine, sceneMod] = await Promise.all([
       fetch(`data/${id}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('dati'); return r.json(); }),
       import('./tour3d.js?v=4'),
-      import(`./scene-${id}.js?v=10`)
+      import(`./scene-${id}.js?v=11`)
     ]);
     if (location.hash !== '#/porta/' + id) return;
     current = await engine.mountTour(sceneEl, data, sceneMod[id], { onExit: () => { location.hash = '#/'; } });

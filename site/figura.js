@@ -18,15 +18,15 @@ function faceRadius(x, y, z) {
   r += 0.012 * f * (G(x, y, -0.035, -0.33, 0.012, 0.06) + G(x, y, 0.035, -0.33, 0.012, 0.06)); // creste del solco
   r += f * (0.09 * G(x, y, 0, -0.42, 0.16, 0.035) + 0.1 * G(x, y, 0, -0.5, 0.14, 0.042)); // labbra
   r -= 0.05 * f * G(x, y, 0, -0.46, 0.18, 0.012);                                        // rima della bocca
-  r += 0.17 * f * G(x, y, 0, -0.76, 0.16, 0.09);                                          // mento pronunciato
+  r += 0.26 * f * G(x, y, 0, -0.78, 0.21, 0.1);                                           // mento pronunciato e squadrato
   const fs = Math.max(0, z) ** 0.6;
-  r += 0.07 * fs * (G(x, y, -0.62, -0.52, 0.14, 0.16) + G(x, y, 0.62, -0.52, 0.14, 0.16));  // angoli della mandibola
+  r += 0.1 * fs * (G(x, y, -0.6, -0.55, 0.15, 0.17) + G(x, y, 0.6, -0.55, 0.15, 0.17));    // angoli della mandibola
   r += 0.035 * f * (G(x, y, -0.5, -0.08, 0.12, 0.1) + G(x, y, 0.5, -0.08, 0.12, 0.1));    // zigomi
   return r;
 }
 // Da punto della sfera deformata a punto della testa (proporzioni e mandibola)
 function shape(px, py, pz) {
-  if (py < 0) { const t = Math.min(1, -py); px *= 1 - 0.2 * t ** 1.8; pz *= 1 - 0.06 * t; }
+  if (py < 0) { const t = Math.min(1, -py); px *= 1 - 0.16 * t ** 2; pz *= 1 - 0.04 * t; if (t > 0.45) py *= 1 + 0.16 * (t - 0.45); }
   if (pz < 0) pz *= 1.08;
   return [px * 0.9, py * 1.1, pz * 0.98];
 }

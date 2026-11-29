@@ -1,5 +1,5 @@
 /* Pura · Porta Capelli: busto con capelli lunghi scolpiti, vista anche da dietro. */
-import { buildHead, buildHair } from './figura.js?v=10';
+import { buildHead, buildHair } from './figura.js?v=11';
 export const capelli = {
   id: 'capelli', title: 'Capelli', loading: 'Preparo i capelli…', enterLabel: 'Inizia',
   background: 0xeff0f3, shadow: 6, sun: [9, 6, 5], env: 0.45, polar: [0.12, 0.62], zoom: [2.4, 14],
