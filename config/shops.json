@@ -62,6 +62,97 @@
   "Le Erbe di Brillor": {
    "site": "https://www.icom.bio",
    "shops": []
+  },
+  "L'Erbolario": {
+   "site": "https://www.erbolario.com",
+   "shops": [
+    {
+     "name": "Negozi L'Erbolario in Italia",
+     "url": "https://www.erbolario.com"
+    }
+   ]
+  },
+  "Bottega Verde": {
+   "site": "https://www.bottegaverde.it",
+   "shops": [
+    {
+     "name": "Negozi Bottega Verde in Italia",
+     "url": "https://www.bottegaverde.it"
+    }
+   ]
+  },
+  "The Body Shop": {
+   "site": "https://www.thebodyshop.com/it-it",
+   "shops": [
+    {
+     "name": "Negozi The Body Shop in Italia",
+     "url": "https://www.thebodyshop.com/it-it"
+    }
+   ]
+  },
+  "Omia": {
+   "site": "https://www.omialaboratoires.it",
+   "shops": []
+  },
+  "Bakel": {
+   "site": "https://www.bakel.it",
+   "shops": []
+  },
+  "Biofficina Toscana": {
+   "site": "https://www.biofficinatoscana.com",
+   "shops": []
+  },
+  "Alkemilla": {
+   "site": "https://www.alkemilla.eu",
+   "shops": []
+  },
+  "I Provenzali": {
+   "site": "https://www.iprovenzali.it",
+   "shops": []
+  },
+  "Lily Lolo": {
+   "site": "https://www.lilylolo.it",
+   "shops": []
+  },
+  "Jason": {
+   "site": "https://www.jason-personalcare.com",
+   "shops": []
+  },
+  "Garnier": {
+   "site": "https://www.garnier.it",
+   "shops": []
+  },
+  "Dove": {
+   "site": "https://www.dove.com/it",
+   "shops": []
+  },
+  "Herbal Essences": {
+   "site": "https://www.herbalessences.it",
+   "shops": []
+  },
+  "Aussie": {
+   "site": "https://aussie.com/it-it",
+   "shops": []
+  },
+  "Essence": {
+   "site": "https://www.essence.eu/it-it",
+   "shops": []
+  },
+  "Catrice": {
+   "site": "https://www.catrice.eu/it-it",
+   "shops": []
+  },
+  "e.l.f. Cosmetics": {
+   "site": "https://www.elfcosmetics.it",
+   "shops": []
+  },
+  "Bulldog": {
+   "site": "https://www.bulldogskincare.com",
+   "shops": []
+  },
+  "Faith in Nature": {
+   "site": "https://www.faithinnature.co.uk",
+   "shops": []
   }
  }
 }

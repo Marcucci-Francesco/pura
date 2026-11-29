@@ -1,0 +1,201 @@
+{
+ "id": "orale",
+ "name": "Igiene orale",
+ "sub": "Denti, gengive, alito",
+ "rooms": [
+  {
+   "id": "insieme",
+   "name": "La bocca",
+   "intro": "Denti e gengive in 3D: tocca le zone per scoprire cosa serve e quali marche scegliere."
+  },
+  {
+   "id": "denti",
+   "name": "Denti",
+   "intro": "Due minuti, due volte al giorno: il gesto più semplice e più importante."
+  },
+  {
+   "id": "gengive",
+   "name": "Gengive e alito",
+   "intro": "Gengive sane sono il primo segno di una bocca sana."
+  },
+  {
+   "id": "accessori",
+   "name": "Spazzolino e filo",
+   "intro": "Lo spazzolino va cambiato ogni 3 mesi, il filo usato ogni giorno."
+  }
+ ],
+ "zones": [
+  {
+   "id": "dentifricio",
+   "room": "denti",
+   "title": "Dentifricio",
+   "search": "dentifricio",
+   "gesto": "Qui laviamo i denti. Basta una quantità di dentifricio grande come un pisello, con fluoro.",
+   "brands": [
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Dentifrici all'argilla, marca italiana."
+    },
+    {
+     "name": "Jason",
+     "cosa": "Dentifrici naturali."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Dentifrici."
+    },
+    {
+     "name": "AZ",
+     "cosa": "Dentifrici molto diffusi in Italia."
+    },
+    {
+     "name": "Colgate",
+     "cosa": "Dentifrici tra i più venduti."
+    },
+    {
+     "name": "Oral-B",
+     "cosa": "Dentifrici."
+    },
+    {
+     "name": "Mentadent",
+     "cosa": "Dentifrici molto diffusi in Italia.",
+     "unknown": true,
+     "nota": "Attenzione: PETA elenca un Mentadent americano di un'altra azienda (Church & Dwight). Il Mentadent italiano è di Unilever, che non compare in nessuna lista: non verificabile."
+    },
+    {
+     "name": "Pasta del Capitano",
+     "cosa": "Dentifrici italiani storici."
+    },
+    {
+     "name": "Biorepair",
+     "cosa": "Dentifrici italiani."
+    }
+   ]
+  },
+  {
+   "id": "sensibili",
+   "room": "gengive",
+   "title": "Denti sensibili e gengive",
+   "search": "dentifricio gengive",
+   "gesto": "Qui proteggiamo gengive e denti sensibili. Se le gengive sanguinano spesso, parlane con il dentista.",
+   "brands": [
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Dentifrici delicati all'argilla."
+    },
+    {
+     "name": "Sensodyne",
+     "cosa": "Dentifricio per denti sensibili più diffuso."
+    },
+    {
+     "name": "Parodontax",
+     "cosa": "Dentifrici per gengive."
+    },
+    {
+     "name": "Elmex",
+     "cosa": "Dentifrici per denti sensibili."
+    },
+    {
+     "name": "Meridol",
+     "cosa": "Dentifrici per gengive."
+    },
+    {
+     "name": "Colgate",
+     "cosa": "Dentifrici per gengive."
+    },
+    {
+     "name": "AZ",
+     "cosa": "Dentifrici per gengive."
+    }
+   ]
+  },
+  {
+   "id": "collutorio",
+   "room": "gengive",
+   "title": "Collutorio e alito",
+   "search": "collutorio",
+   "gesto": "Qui rinfreschiamo l'alito. Il collutorio non sostituisce lo spazzolino: si usa dopo.",
+   "brands": [
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Collutori naturali."
+    },
+    {
+     "name": "Listerine",
+     "cosa": "Il collutorio più diffuso."
+    },
+    {
+     "name": "Colgate",
+     "cosa": "Collutori."
+    },
+    {
+     "name": "Oral-B",
+     "cosa": "Collutori."
+    },
+    {
+     "name": "Meridol",
+     "cosa": "Collutori per gengive."
+    },
+    {
+     "name": "Biorepair",
+     "cosa": "Collutori."
+    }
+   ]
+  },
+  {
+   "id": "spazzolino",
+   "room": "accessori",
+   "title": "Spazzolino",
+   "search": "spazzolino bambù",
+   "gesto": "Qui scegliamo lo spazzolino. Setole morbide e cambio ogni 3 mesi; il manico in bambù riduce la plastica.",
+   "brands": [
+    {
+     "name": "Oral-B",
+     "cosa": "Spazzolini manuali ed elettrici."
+    },
+    {
+     "name": "Colgate",
+     "cosa": "Spazzolini."
+    },
+    {
+     "name": "Curaprox",
+     "cosa": "Spazzolini a setole morbide."
+    },
+    {
+     "name": "Piave",
+     "cosa": "Spazzolini italiani."
+    },
+    {
+     "name": "Elmex",
+     "cosa": "Spazzolini."
+    }
+   ]
+  },
+  {
+   "id": "filo",
+   "room": "accessori",
+   "title": "Filo e scovolini",
+   "search": "filo interdentale",
+   "gesto": "Qui puliamo tra i denti, dove lo spazzolino non arriva. Una volta al giorno, la sera.",
+   "brands": [
+    {
+     "name": "Oral-B",
+     "cosa": "Filo interdentale."
+    },
+    {
+     "name": "Curaprox",
+     "cosa": "Scovolini."
+    },
+    {
+     "name": "TePe",
+     "cosa": "Scovolini interdentali."
+    },
+    {
+     "name": "Elmex",
+     "cosa": "Filo e scovolini."
+    }
+   ]
+  }
+ ],
+ "checked": "30/11/2026"
+}

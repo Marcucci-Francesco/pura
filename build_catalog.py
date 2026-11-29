@@ -411,7 +411,10 @@ def find_brand(name):
     return None, ts, t
 
 
-def brand_item(name, cosa, search):
+def brand_item(name, cosa, search, forced_unknown=False, nota=""):
+    if forced_unknown:
+        return {"name": name, "cosa": cosa, "why": nota or "Non compare in nessuna lista pubblica: non possiamo dire se fa test sugli animali.",
+                "url": "", "st": "unknown"}
     cf, ts, tag = find_brand(name)
     if cf:
         cert = cf["cert"]
@@ -434,22 +437,35 @@ def brand_item(name, cosa, search):
             "url": "", "st": "unknown"}
 
 
-def build_zones(products):
+def door_data(conf):
     out = []
-    for z in ZONES["zones"]:
-        items = [brand_item(b["name"], b["cosa"], z.get("search", "")) for b in z.get("brands", [])]
+    for z in conf["zones"]:
+        items = [brand_item(b["name"], b["cosa"], z.get("search", ""), b.get("unknown", False), b.get("nota", "")) for b in z.get("brands", [])]
         best = sorted([i for i in items if i["st"] == "best"], key=lambda x: bool(x.get("group")))
         zz = {k: z[k] for k in ("id", "room", "title", "gesto") if k in z}
         if z.get("law"):
             zz["law"] = z["law"]
         zz.update(best=best, worst=[i for i in items if i["st"] == "worst"], unknown=[i for i in items if i["st"] == "unknown"])
         out.append(zz)
-    data = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-            "checked": {"brands": BRANDS["checked"], "testers": TESTERS["checked"], "zones": ZONES["checked"], "shops": SHOPS["checked"]},
-            "rooms": ZONES["rooms"], "zones": out}
-    with open(os.path.join(OUT, "casa.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    log("· porta Casa: " + ", ".join(f"{z['id']} {len(z['best'])}/{len(z['worst'])}/{len(z['unknown'])}" for z in out))
+    return {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+            "checked": {"brands": BRANDS["checked"], "testers": TESTERS["checked"], "zones": conf.get("checked", ""), "shops": SHOPS["checked"]},
+            "rooms": conf["rooms"], "zones": out}
+
+
+def build_zones(products):
+    doors = {"casa": ZONES}
+    folder = os.path.join(CONFIG, "porte")
+    if os.path.isdir(folder):
+        for f in sorted(os.listdir(folder)):
+            if f.endswith(".json"):
+                with open(os.path.join(folder, f), encoding="utf-8") as fh:
+                    c = json.load(fh)
+                doors[c["id"]] = c
+    for did, conf in doors.items():
+        data = door_data(conf)
+        with open(os.path.join(OUT, did + ".json"), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        log(f"· porta {did}: " + ", ".join(f"{z['id']} {len(z['best'])}/{len(z['worst'])}/{len(z['unknown'])}" for z in data["zones"]))
 
 
 # ---------------------------------------------------------------- costruzione

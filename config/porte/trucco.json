@@ -1,0 +1,305 @@
+{
+ "id": "trucco",
+ "name": "Trucco",
+ "sub": "Viso, occhi, labbra, unghie",
+ "rooms": [
+  {
+   "id": "insieme",
+   "name": "Il trucco",
+   "intro": "Un volto truccato e una mano: tocca le zone per scoprire quali marche scegliere."
+  },
+  {
+   "id": "viso",
+   "name": "Viso",
+   "intro": "Base, correttore e struccante: il trucco parte da una pelle pulita."
+  },
+  {
+   "id": "occhi",
+   "name": "Occhi e sopracciglia",
+   "intro": "Mascara, matite e ombretti: i prodotti più vicini agli occhi."
+  },
+  {
+   "id": "labbra",
+   "name": "Labbra",
+   "intro": "Rossetti e gloss: una parte del prodotto si ingerisce durante il giorno."
+  },
+  {
+   "id": "mani",
+   "name": "Unghie",
+   "intro": "Smalti e solventi: sono tra i cosmetici con più sostanze discusse."
+  }
+ ],
+ "zones": [
+  {
+   "id": "fondotinta",
+   "room": "viso",
+   "title": "Fondotinta e correttore",
+   "search": "fondotinta",
+   "gesto": "Qui uniformiamo il colorito. Stendi poco prodotto partendo dal centro del viso.",
+   "brands": [
+    {
+     "name": "Essence",
+     "cosa": "Fondotinta e correttori economici."
+    },
+    {
+     "name": "Catrice",
+     "cosa": "Fondotinta e correttori."
+    },
+    {
+     "name": "e.l.f. Cosmetics",
+     "cosa": "Basi e correttori."
+    },
+    {
+     "name": "Lily Lolo",
+     "cosa": "Fondotinta minerali."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Fondotinta e correttori."
+    },
+    {
+     "name": "Maybelline",
+     "cosa": "Fondotinta tra i più venduti."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Fondotinta e correttori."
+    },
+    {
+     "name": "Rimmel",
+     "cosa": "Fondotinta e correttori."
+    },
+    {
+     "name": "Max Factor",
+     "cosa": "Fondotinta."
+    },
+    {
+     "name": "Collistar",
+     "cosa": "Fondotinta di profumeria."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Fondotinta e correttori."
+    },
+    {
+     "name": "Pupa",
+     "cosa": "Fondotinta e correttori."
+    }
+   ]
+  },
+  {
+   "id": "struccante",
+   "room": "viso",
+   "title": "Struccante",
+   "search": "struccante",
+   "gesto": "Qui togliamo il trucco, ogni sera, senza eccezioni. Uno struccante bifasico serve per il trucco waterproof.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Acqua micellare e struccante bifasico."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Struccanti occhi e viso."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Struccanti."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Burri e oli struccanti."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Struccanti occhi."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Struccanti e acque micellari."
+    },
+    {
+     "name": "Bioderma",
+     "cosa": "Acqua micellare."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Struccanti."
+    }
+   ]
+  },
+  {
+   "id": "mascara",
+   "room": "occhi",
+   "title": "Mascara, eyeliner e ombretto",
+   "search": "mascara",
+   "gesto": "Qui valorizziamo lo sguardo. Il mascara va cambiato ogni 3-6 mesi: dentro si moltiplicano i batteri.",
+   "brands": [
+    {
+     "name": "Essence",
+     "cosa": "Mascara Lash Princess, tra i più venduti."
+    },
+    {
+     "name": "Catrice",
+     "cosa": "Mascara, eyeliner e palette."
+    },
+    {
+     "name": "e.l.f. Cosmetics",
+     "cosa": "Ombretti e eyeliner."
+    },
+    {
+     "name": "Lily Lolo",
+     "cosa": "Mascara e ombretti minerali."
+    },
+    {
+     "name": "Maybelline",
+     "cosa": "Mascara tra i più venduti."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Mascara e eyeliner."
+    },
+    {
+     "name": "Rimmel",
+     "cosa": "Mascara e eyeliner."
+    },
+    {
+     "name": "Max Factor",
+     "cosa": "Mascara."
+    },
+    {
+     "name": "Benefit",
+     "cosa": "Mascara di profumeria."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Mascara, ombretti e matite."
+    },
+    {
+     "name": "Pupa",
+     "cosa": "Mascara e matite."
+    }
+   ]
+  },
+  {
+   "id": "sopracciglia",
+   "room": "occhi",
+   "title": "Sopracciglia",
+   "search": "matita sopracciglia",
+   "gesto": "Qui disegniamo le sopracciglia. Matita o gel, sempre nella direzione del pelo.",
+   "brands": [
+    {
+     "name": "Essence",
+     "cosa": "Matite e gel sopracciglia."
+    },
+    {
+     "name": "Catrice",
+     "cosa": "Matite e gel sopracciglia."
+    },
+    {
+     "name": "e.l.f. Cosmetics",
+     "cosa": "Gel e matite sopracciglia."
+    },
+    {
+     "name": "Maybelline",
+     "cosa": "Matite e gel sopracciglia."
+    },
+    {
+     "name": "Benefit",
+     "cosa": "Prodotti sopracciglia di profumeria."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Matite e gel sopracciglia."
+    }
+   ]
+  },
+  {
+   "id": "rossetto",
+   "room": "labbra",
+   "title": "Rossetto e gloss",
+   "search": "rossetto",
+   "gesto": "Qui coloriamo le labbra. Struccale la sera: anche i rossetti a lunga tenuta seccano.",
+   "brands": [
+    {
+     "name": "Essence",
+     "cosa": "Rossetti e gloss economici."
+    },
+    {
+     "name": "Catrice",
+     "cosa": "Rossetti e gloss."
+    },
+    {
+     "name": "e.l.f. Cosmetics",
+     "cosa": "Rossetti e gloss."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Rossetti."
+    },
+    {
+     "name": "Maybelline",
+     "cosa": "Rossetti tra i più venduti."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Rossetti."
+    },
+    {
+     "name": "Rimmel",
+     "cosa": "Rossetti."
+    },
+    {
+     "name": "Collistar",
+     "cosa": "Rossetti di profumeria."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Rossetti molto diffusi."
+    },
+    {
+     "name": "Pupa",
+     "cosa": "Rossetti."
+    }
+   ]
+  },
+  {
+   "id": "smalto",
+   "room": "mani",
+   "title": "Smalto e solvente",
+   "search": "smalto",
+   "gesto": "Qui coloriamo le unghie. Fai una pausa di qualche giorno tra uno smalto e l'altro, e preferisci solventi senza acetone.",
+   "brands": [
+    {
+     "name": "Essence",
+     "cosa": "Smalti economici."
+    },
+    {
+     "name": "Catrice",
+     "cosa": "Smalti."
+    },
+    {
+     "name": "Sally Hansen",
+     "cosa": "Smalti e trattamenti unghie."
+    },
+    {
+     "name": "Rimmel",
+     "cosa": "Smalti."
+    },
+    {
+     "name": "Maybelline",
+     "cosa": "Smalti."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Smalti molto diffusi."
+    },
+    {
+     "name": "Pupa",
+     "cosa": "Smalti."
+    }
+   ]
+  }
+ ],
+ "checked": "30/11/2026"
+}

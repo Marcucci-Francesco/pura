@@ -1,0 +1,283 @@
+{
+ "id": "viso",
+ "name": "Viso",
+ "sub": "Pelle, occhi, labbra",
+ "rooms": [
+  {
+   "id": "insieme",
+   "name": "Il volto",
+   "intro": "Un volto che ruota: tocca le zone per scoprire cosa serve alla pelle e quali marche scegliere."
+  },
+  {
+   "id": "pelle",
+   "name": "Pelle",
+   "intro": "Detergere, idratare, proteggere dal sole: i tre gesti di ogni giorno."
+  },
+  {
+   "id": "occhi",
+   "name": "Occhi",
+   "intro": "La pelle intorno agli occhi è la più sottile del viso."
+  },
+  {
+   "id": "labbra",
+   "name": "Labbra",
+   "intro": "Le labbra non hanno ghiandole sebacee: si seccano facilmente."
+  }
+ ],
+ "zones": [
+  {
+   "id": "detergente",
+   "room": "pelle",
+   "title": "Detergente e struccante",
+   "search": "detergente viso",
+   "gesto": "Qui laviamo il viso, mattina e sera. Un detergente delicato basta: quelli troppo schiumosi seccano la pelle.",
+   "brands": [
+    {
+     "name": "L'Erbolario",
+     "cosa": "Detergenti e acque micellari per il viso."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Detergenti e struccanti viso."
+    },
+    {
+     "name": "Garnier",
+     "cosa": "Acqua micellare tra le più vendute in Italia."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Detergenti viso, anche per pelli grasse."
+    },
+    {
+     "name": "Biofficina Toscana",
+     "cosa": "Detergenti viso biologici, marca toscana."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Latte detergente e acqua micellare."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Detergenti e acque micellari."
+    },
+    {
+     "name": "Neutrogena",
+     "cosa": "Detergenti viso per pelle impura."
+    },
+    {
+     "name": "La Roche-Posay",
+     "cosa": "Detergenti dermatologici."
+    },
+    {
+     "name": "Bioderma",
+     "cosa": "Acqua micellare molto diffusa in farmacia."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Struccanti e detergenti viso."
+    }
+   ]
+  },
+  {
+   "id": "crema",
+   "room": "pelle",
+   "title": "Crema viso",
+   "search": "crema viso",
+   "gesto": "Qui idratiamo le guance e la fronte. Scegli la crema in base alla pelle (secca, mista, grassa), non in base alla pubblicità.",
+   "brands": [
+    {
+     "name": "L'Erbolario",
+     "cosa": "Creme viso, anche biologiche."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Creme viso idratanti e antietà."
+    },
+    {
+     "name": "Garnier",
+     "cosa": "Creme e sieri viso nei supermercati."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Creme viso alla vitamina E."
+    },
+    {
+     "name": "Bakel",
+     "cosa": "Creme viso essenziali, marca italiana."
+    },
+    {
+     "name": "Alkemilla",
+     "cosa": "Creme viso biologiche, marca italiana."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Creme viso tra le più vendute."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Creme viso antietà."
+    },
+    {
+     "name": "Olay",
+     "cosa": "Creme viso antietà."
+    },
+    {
+     "name": "Eucerin",
+     "cosa": "Creme viso dermatologiche."
+    },
+    {
+     "name": "Vichy",
+     "cosa": "Creme viso da farmacia."
+    },
+    {
+     "name": "Collistar",
+     "cosa": "Creme viso di profumeria."
+    },
+    {
+     "name": "Weleda",
+     "cosa": "Creme viso naturali."
+    }
+   ]
+  },
+  {
+   "id": "solare",
+   "room": "pelle",
+   "title": "Protezione solare",
+   "search": "crema solare viso",
+   "gesto": "Qui proteggiamo il viso dal sole, tutto l'anno. Una protezione 30 o 50 è il gesto antietà più efficace che esista.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Ambre Solaire: solari viso e corpo."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Solari viso e corpo."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Solari viso e corpo."
+    },
+    {
+     "name": "Biofficina Toscana",
+     "cosa": "Solari biologici."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Nivea Sun: solari molto diffusi."
+    },
+    {
+     "name": "La Roche-Posay",
+     "cosa": "Solari da farmacia."
+    },
+    {
+     "name": "Piz Buin",
+     "cosa": "Solari molto diffusi."
+    },
+    {
+     "name": "Vichy",
+     "cosa": "Solari da farmacia."
+    },
+    {
+     "name": "Collistar",
+     "cosa": "Solari di profumeria."
+    },
+    {
+     "name": "Bioderma",
+     "cosa": "Solari da farmacia."
+    }
+   ]
+  },
+  {
+   "id": "occhi",
+   "room": "occhi",
+   "title": "Contorno occhi",
+   "search": "contorno occhi",
+   "gesto": "Qui trattiamo la pelle sotto gli occhi. Poco prodotto, picchiettato con l'anulare, senza tirare.",
+   "brands": [
+    {
+     "name": "L'Erbolario",
+     "cosa": "Creme contorno occhi."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Contorno occhi antirughe e anti-occhiaie."
+    },
+    {
+     "name": "Garnier",
+     "cosa": "Roll-on e creme contorno occhi."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Gel e creme contorno occhi."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Creme contorno occhi."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Creme contorno occhi."
+    },
+    {
+     "name": "Olay",
+     "cosa": "Creme contorno occhi."
+    },
+    {
+     "name": "Eucerin",
+     "cosa": "Contorno occhi dermatologico."
+    },
+    {
+     "name": "Collistar",
+     "cosa": "Contorno occhi di profumeria."
+    }
+   ]
+  },
+  {
+   "id": "labbra",
+   "room": "labbra",
+   "title": "Labbra",
+   "search": "balsamo labbra",
+   "gesto": "Qui proteggiamo le labbra dal freddo e dal sole. Un balsamo semplice, anche con filtro solare d'estate.",
+   "brands": [
+    {
+     "name": "L'Erbolario",
+     "cosa": "Burrocacao e balsami labbra."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Burrocacao e balsami labbra."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Balsami labbra."
+    },
+    {
+     "name": "Dr. Bronner's",
+     "cosa": "Balsami labbra biologici."
+    },
+    {
+     "name": "Labello",
+     "cosa": "Il burrocacao più diffuso in Italia."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Balsami labbra."
+    },
+    {
+     "name": "Neutrogena",
+     "cosa": "Balsami labbra per labbra screpolate."
+    },
+    {
+     "name": "Blistex",
+     "cosa": "Balsami labbra."
+    },
+    {
+     "name": "KIKO Milano",
+     "cosa": "Balsami labbra colorati."
+    }
+   ]
+  }
+ ],
+ "checked": "30/11/2026"
+}

@@ -1,6 +1,6 @@
 {
  "_nota": "Marche che appartengono ad aziende presenti nella lista PETA 'Companies That Do Test' (rosso). Solo se la marca non è certificata cruelty-free. Fonte proprietà: pagina indicata.",
- "checked": "29/11/2026",
+ "checked": "30/11/2026",
  "list": [
   {
    "company": "S.C. Johnson",
@@ -100,6 +100,30 @@
     ],
     "Bounty": [
      "bounty"
+    ],
+    "Oral-B": [
+     "oral-b"
+    ],
+    "AZ": [
+     "az"
+    ],
+    "Gillette": [
+     "gillette"
+    ],
+    "Venus": [
+     "venus"
+    ],
+    "Olay": [
+     "olay"
+    ],
+    "Pantene": [
+     "pantene"
+    ],
+    "Head & Shoulders": [
+     "head-shoulders"
+    ],
+    "Old Spice": [
+     "old-spice"
     ]
    }
   },
@@ -173,6 +197,123 @@
     "OxiClean": [
      "oxiclean",
      "oxi-clean"
+    ]
+   }
+  },
+  {
+   "company": "Beiersdorf",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Beiersdorf",
+   "brands": {
+    "Eucerin": [
+     "eucerin"
+    ],
+    "Labello": [
+     "labello"
+    ],
+    "Nivea": [
+     "nivea"
+    ]
+   }
+  },
+  {
+   "company": "L'Oréal",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/L%27Or%C3%A9al",
+   "brands": {
+    "L'Oréal Paris": [
+     "l-oreal-paris"
+    ],
+    "Maybelline": [
+     "maybelline"
+    ],
+    "Lancôme": [
+     "lancome"
+    ],
+    "La Roche-Posay": [
+     "la-roche-posay"
+    ],
+    "Vichy": [
+     "vichy"
+    ],
+    "CeraVe": [
+     "cerave"
+    ],
+    "Kérastase": [
+     "kerastase"
+    ],
+    "Elvive": [
+     "elvive"
+    ],
+    "Elnett": [
+     "elnett"
+    ],
+    "Studio Line": [
+     "studio-line"
+    ],
+    "Mixa": [
+     "mixa"
+    ]
+   }
+  },
+  {
+   "company": "Johnson & Johnson (Kenvue)",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Kenvue",
+   "brands": {
+    "Neutrogena": [
+     "neutrogena"
+    ],
+    "Aveeno": [
+     "aveeno"
+    ],
+    "Johnson's": [
+     "johnson-s"
+    ],
+    "Listerine": [
+     "listerine"
+    ],
+    "Piz Buin": [
+     "piz-buin"
+    ]
+   }
+  },
+  {
+   "company": "Coty",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Coty_Inc.",
+   "brands": {
+    "Rimmel": [
+     "rimmel"
+    ],
+    "Max Factor": [
+     "max-factor"
+    ],
+    "Sally Hansen": [
+     "sally-hansen"
+    ]
+   }
+  },
+  {
+   "company": "Schwarzkopf (Henkel)",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Schwarzkopf_(company)",
+   "brands": {
+    "Testanera": [
+     "testanera"
+    ],
+    "Gliss": [
+     "gliss",
+     "gliss-kur"
+    ],
+    "Syoss": [
+     "syoss"
+    ],
+    "Taft": [
+     "taft"
+    ],
+    "Got2b": [
+     "got2b"
     ]
    }
   }

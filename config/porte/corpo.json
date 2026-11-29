@@ -1,0 +1,308 @@
+{
+ "id": "corpo",
+ "name": "Corpo",
+ "sub": "Doccia, pelle, mani, deodoranti",
+ "rooms": [
+  {
+   "id": "insieme",
+   "name": "Il corpo",
+   "intro": "Una figura intera che ruota: tocca le zone per scoprire cosa serve al corpo."
+  },
+  {
+   "id": "busto",
+   "name": "Busto",
+   "intro": "Doccia, deodorante e sole: i gesti di ogni giorno."
+  },
+  {
+   "id": "mani",
+   "name": "Mani",
+   "intro": "Le mani si lavano più di qualsiasi altra parte del corpo."
+  },
+  {
+   "id": "gambe",
+   "name": "Gambe e pelle",
+   "intro": "Idratare e depilare: la pelle del corpo è più spessa ma si secca facilmente."
+  }
+ ],
+ "zones": [
+  {
+   "id": "doccia",
+   "room": "busto",
+   "title": "Doccia e bagnoschiuma",
+   "search": "bagnoschiuma",
+   "gesto": "Qui ci laviamo sotto la doccia. Acqua tiepida e poco prodotto: l'acqua troppo calda secca la pelle.",
+   "brands": [
+    {
+     "name": "Dove",
+     "cosa": "Bagnoschiuma cremosi molto diffusi."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Bagnoschiuma e oli doccia."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Bagnoschiuma."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Gel doccia."
+    },
+    {
+     "name": "I Provenzali",
+     "cosa": "Bagnoschiuma e saponi naturali."
+    },
+    {
+     "name": "Omia",
+     "cosa": "Bagnoschiuma ecobio da supermercato."
+    },
+    {
+     "name": "Dr. Bronner's",
+     "cosa": "Sapone liquido multiuso."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Bagnoschiuma molto diffusi."
+    },
+    {
+     "name": "Neutro Roberts",
+     "cosa": "Bagnoschiuma italiano."
+    },
+    {
+     "name": "Palmolive",
+     "cosa": "Bagnoschiuma."
+    },
+    {
+     "name": "Felce Azzurra",
+     "cosa": "Bagnoschiuma italiano."
+    },
+    {
+     "name": "Old Spice",
+     "cosa": "Docciaschiuma uomo."
+    },
+    {
+     "name": "Axe",
+     "cosa": "Docciaschiuma uomo."
+    }
+   ]
+  },
+  {
+   "id": "deodorante",
+   "room": "busto",
+   "title": "Deodorante",
+   "search": "deodorante",
+   "gesto": "Qui deodoriamo le ascelle. Il deodorante copre gli odori; l'antitraspirante riduce il sudore con i sali di alluminio.",
+   "brands": [
+    {
+     "name": "Dove",
+     "cosa": "Deodoranti e antitraspiranti."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Deodoranti senza sali di alluminio."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Deodoranti."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Deodoranti."
+    },
+    {
+     "name": "Omia",
+     "cosa": "Deodoranti ecobio."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Deodoranti molto diffusi."
+    },
+    {
+     "name": "Axe",
+     "cosa": "Deodoranti spray uomo."
+    },
+    {
+     "name": "Rexona",
+     "cosa": "Deodoranti e antitraspiranti."
+    },
+    {
+     "name": "Old Spice",
+     "cosa": "Deodoranti uomo."
+    },
+    {
+     "name": "Borotalco",
+     "cosa": "Deodoranti italiani."
+    }
+   ]
+  },
+  {
+   "id": "solare-corpo",
+   "room": "busto",
+   "title": "Solare corpo",
+   "search": "crema solare corpo",
+   "gesto": "Qui proteggiamo il corpo al mare. Rimetti la crema ogni 2 ore e dopo ogni bagno.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Ambre Solaire: spray e latte solare."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Solari corpo."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Solari corpo."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Nivea Sun."
+    },
+    {
+     "name": "Piz Buin",
+     "cosa": "Solari corpo."
+    },
+    {
+     "name": "Collistar",
+     "cosa": "Solari di profumeria."
+    },
+    {
+     "name": "Bilboa",
+     "cosa": "Solari italiani."
+    }
+   ]
+  },
+  {
+   "id": "mani",
+   "room": "mani",
+   "title": "Sapone e crema mani",
+   "search": "crema mani",
+   "gesto": "Qui laviamo e idratiamo le mani. Dopo tanti lavaggi una crema mani evita screpolature.",
+   "brands": [
+    {
+     "name": "L'Erbolario",
+     "cosa": "Creme mani e saponi."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Creme mani."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Creme mani al burro di karitè."
+    },
+    {
+     "name": "I Provenzali",
+     "cosa": "Saponi naturali."
+    },
+    {
+     "name": "Garnier",
+     "cosa": "Crema mani."
+    },
+    {
+     "name": "Neutrogena",
+     "cosa": "Crema mani formula norvegese."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Creme mani."
+    },
+    {
+     "name": "Dettol",
+     "cosa": "Saponi igienizzanti."
+    },
+    {
+     "name": "Palmolive",
+     "cosa": "Saponi liquidi."
+    }
+   ]
+  },
+  {
+   "id": "crema-corpo",
+   "room": "gambe",
+   "title": "Crema corpo",
+   "search": "crema corpo",
+   "gesto": "Qui idratiamo braccia e gambe, meglio subito dopo la doccia, con la pelle ancora un po' umida.",
+   "brands": [
+    {
+     "name": "Dove",
+     "cosa": "Creme e lozioni corpo."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Creme e oli corpo."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Creme corpo."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Burri corpo."
+    },
+    {
+     "name": "Garnier",
+     "cosa": "Latte corpo."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "La crema corpo più venduta."
+    },
+    {
+     "name": "Neutrogena",
+     "cosa": "Creme corpo."
+    },
+    {
+     "name": "Johnson's",
+     "cosa": "Creme e oli corpo."
+    },
+    {
+     "name": "Eucerin",
+     "cosa": "Creme corpo dermatologiche."
+    }
+   ]
+  },
+  {
+   "id": "rasatura",
+   "room": "gambe",
+   "title": "Rasatura e depilazione",
+   "search": "schiuma da barba",
+   "gesto": "Qui depiliamo o radiamo. Rasoio sempre affilato e una schiuma o un gel: evitano irritazioni.",
+   "brands": [
+    {
+     "name": "Bulldog",
+     "cosa": "Rasatura e cura della barba."
+    },
+    {
+     "name": "The Body Shop",
+     "cosa": "Prodotti per la rasatura."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Schiume e dopobarba."
+    },
+    {
+     "name": "Gillette",
+     "cosa": "Rasoi e schiume."
+    },
+    {
+     "name": "Venus",
+     "cosa": "Rasoi da donna."
+    },
+    {
+     "name": "Veet",
+     "cosa": "Creme e strisce depilatorie."
+    },
+    {
+     "name": "Nivea",
+     "cosa": "Schiume e dopobarba."
+    },
+    {
+     "name": "Proraso",
+     "cosa": "Schiume da barba italiane."
+    }
+   ]
+  }
+ ],
+ "checked": "30/11/2026"
+}

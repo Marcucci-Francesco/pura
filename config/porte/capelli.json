@@ -1,0 +1,246 @@
+{
+ "id": "capelli",
+ "name": "Capelli",
+ "sub": "Cute, lunghezze, colore e styling",
+ "rooms": [
+  {
+   "id": "insieme",
+   "name": "I capelli",
+   "intro": "Una testa che ruota: tocca le zone per scoprire cosa serve ai capelli."
+  },
+  {
+   "id": "cute",
+   "name": "Cute",
+   "intro": "La cute è pelle: va lavata con delicatezza, non strofinata."
+  },
+  {
+   "id": "lunghezze",
+   "name": "Lunghezze",
+   "intro": "Le lunghezze sono la parte più vecchia del capello: vanno nutrite e protette."
+  }
+ ],
+ "zones": [
+  {
+   "id": "shampoo",
+   "room": "cute",
+   "title": "Shampoo",
+   "search": "shampoo",
+   "gesto": "Qui laviamo cute e radici. Lo shampoo va solo sulla cute: sulle lunghezze arriva già con il risciacquo.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Fructis e Ultra Dolce, tra i più venduti in Italia."
+    },
+    {
+     "name": "Herbal Essences",
+     "cosa": "Shampoo profumati molto diffusi."
+    },
+    {
+     "name": "Aussie",
+     "cosa": "Shampoo per capelli secchi e ricci."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Shampoo delicati."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Shampoo naturali."
+    },
+    {
+     "name": "Biofficina Toscana",
+     "cosa": "Shampoo biologici."
+    },
+    {
+     "name": "Argital (Biolavo)",
+     "cosa": "Shampoo all'argilla, marca italiana."
+    },
+    {
+     "name": "Pantene",
+     "cosa": "Shampoo molto diffuso."
+    },
+    {
+     "name": "Elvive",
+     "cosa": "Shampoo di L'Oréal Paris."
+    },
+    {
+     "name": "Gliss",
+     "cosa": "Shampoo riparatori di Schwarzkopf."
+    },
+    {
+     "name": "Syoss",
+     "cosa": "Shampoo di Schwarzkopf."
+    },
+    {
+     "name": "Clear",
+     "cosa": "Shampoo antiforfora e uomo."
+    },
+    {
+     "name": "Sunsilk",
+     "cosa": "Shampoo da supermercato."
+    }
+   ]
+  },
+  {
+   "id": "antiforfora",
+   "room": "cute",
+   "title": "Antiforfora",
+   "search": "shampoo antiforfora",
+   "gesto": "Qui combattiamo la forfora. Molti antiforfora usavano lo zinco piritione, vietato nei cosmetici dal 2022: controlla l'etichetta.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Shampoo antiforfora Fructis."
+    },
+    {
+     "name": "Herbal Essences",
+     "cosa": "Shampoo antiforfora."
+    },
+    {
+     "name": "Biofficina Toscana",
+     "cosa": "Shampoo per cute grassa e forfora."
+    },
+    {
+     "name": "Head & Shoulders",
+     "cosa": "Lo shampoo antiforfora più venduto."
+    },
+    {
+     "name": "Clear",
+     "cosa": "Shampoo antiforfora."
+    },
+    {
+     "name": "Vichy",
+     "cosa": "Dercos, antiforfora da farmacia."
+    },
+    {
+     "name": "Pantene",
+     "cosa": "Shampoo antiforfora."
+    }
+   ]
+  },
+  {
+   "id": "balsamo",
+   "room": "lunghezze",
+   "title": "Balsamo e maschera",
+   "search": "balsamo capelli",
+   "gesto": "Qui nutriamo le lunghezze. Il balsamo va solo da metà capello alle punte, mai sulle radici.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Balsami e maschere Fructis e Ultra Dolce."
+    },
+    {
+     "name": "Aussie",
+     "cosa": "Maschere 3 Minute Miracle molto conosciute."
+    },
+    {
+     "name": "Herbal Essences",
+     "cosa": "Balsami profumati."
+    },
+    {
+     "name": "L'Erbolario",
+     "cosa": "Balsami e maschere."
+    },
+    {
+     "name": "Bottega Verde",
+     "cosa": "Balsami e maschere naturali."
+    },
+    {
+     "name": "Pantene",
+     "cosa": "Balsami e maschere."
+    },
+    {
+     "name": "Elvive",
+     "cosa": "Balsami e maschere di L'Oréal Paris."
+    },
+    {
+     "name": "Gliss",
+     "cosa": "Maschere riparatrici di Schwarzkopf."
+    },
+    {
+     "name": "Kérastase",
+     "cosa": "Maschere da parrucchiere."
+    }
+   ]
+  },
+  {
+   "id": "tinta",
+   "room": "lunghezze",
+   "title": "Tinta",
+   "search": "tinta capelli",
+   "gesto": "Qui coloriamo i capelli. Prima di ogni tinta fai la prova allergica 48 ore prima, come dice l'etichetta.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Nutrisse e Olia: tinte da supermercato."
+    },
+    {
+     "name": "Biofficina Toscana",
+     "cosa": "Prodotti naturali per capelli."
+    },
+    {
+     "name": "L'Oréal Paris",
+     "cosa": "Excellence e Casting: tinte molto diffuse."
+    },
+    {
+     "name": "Testanera",
+     "cosa": "Tinte di Schwarzkopf."
+    },
+    {
+     "name": "Syoss",
+     "cosa": "Tinte di Schwarzkopf."
+    },
+    {
+     "name": "Clairol",
+     "cosa": "Tinte Nice'n Easy."
+    },
+    {
+     "name": "Wella",
+     "cosa": "Tinte e colorazioni."
+    }
+   ]
+  },
+  {
+   "id": "styling",
+   "room": "lunghezze",
+   "title": "Styling",
+   "search": "lacca capelli",
+   "gesto": "Qui fissiamo la piega con lacca, gel e spuma. Le lacche spray si respirano: usale in una stanza aerata.",
+   "brands": [
+    {
+     "name": "Garnier",
+     "cosa": "Fructis Style: gel e lacche."
+    },
+    {
+     "name": "Aussie",
+     "cosa": "Prodotti styling per ricci."
+    },
+    {
+     "name": "Herbal Essences",
+     "cosa": "Spume e prodotti styling."
+    },
+    {
+     "name": "Elnett",
+     "cosa": "La lacca di L'Oréal Paris."
+    },
+    {
+     "name": "Studio Line",
+     "cosa": "Gel e cere di L'Oréal Paris."
+    },
+    {
+     "name": "Taft",
+     "cosa": "Lacche e gel di Schwarzkopf."
+    },
+    {
+     "name": "Got2b",
+     "cosa": "Gel e cere di Schwarzkopf."
+    },
+    {
+     "name": "Wella",
+     "cosa": "Lacche e prodotti styling."
+    }
+   ]
+  }
+ ],
+ "checked": "30/11/2026"
+}

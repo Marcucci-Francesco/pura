@@ -193,6 +193,90 @@
       ],
       "cert": "ICEA per LAV (Stop ai test su animali)",
       "url": "https://www.essereanimali.org/sperimentazione-animale/boicottaggio/marchi-e-prodotti-testati-su-animali/"
+    },
+    {
+      "name": "L'Erbolario",
+      "tags": [
+        "l-erbolario",
+        "erbolario"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Bottega Verde",
+      "tags": [
+        "bottega-verde"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "The Body Shop",
+      "tags": [
+        "the-body-shop"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Omia",
+      "tags": [
+        "omia",
+        "omia-laboratoires"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Bakel",
+      "tags": [
+        "bakel"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Biofficina Toscana",
+      "tags": [
+        "biofficina-toscana"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Alkemilla",
+      "tags": [
+        "alkemilla"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "I Provenzali",
+      "tags": [
+        "i-provenzali",
+        "provenzali"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Lily Lolo",
+      "tags": [
+        "lily-lolo"
+      ],
+      "cert": "ICEA per LAV (Stop ai test su animali)",
+      "url": "https://leal.it/aziende-cruelty-free/"
+    },
+    {
+      "name": "Jason",
+      "tags": [
+        "jason",
+        "jason-natural"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://leal.it/aziende-cruelty-free/"
     }
   ]
 }

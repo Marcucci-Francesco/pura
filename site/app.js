@@ -15,11 +15,11 @@ const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>
 
 const DOORS = [
   { id: 'casa', name: 'Casa', sub: 'Un giro della casa, dall\'ingresso al giardino', ready: true },
-  { id: 'viso', name: 'Viso', sub: 'Un volto in 3D: pelle, occhi, sopracciglia, labbra' },
-  { id: 'corpo', name: 'Corpo', sub: 'Doccia, pelle, deodoranti' },
-  { id: 'capelli', name: 'Capelli', sub: 'Lavaggio, cura, colore e styling' },
-  { id: 'trucco', name: 'Trucco', sub: 'Occhi, labbra, viso e unghie' },
-  { id: 'orale', name: 'Igiene orale', sub: 'Denti, gengive, alito' }
+  { id: 'viso', name: 'Viso', sub: 'Pelle, occhi, labbra', ready: true },
+  { id: 'corpo', name: 'Corpo', sub: 'Doccia, pelle, mani, deodoranti', ready: true },
+  { id: 'capelli', name: 'Capelli', sub: 'Cute, lunghezze, colore e styling', ready: true },
+  { id: 'trucco', name: 'Trucco', sub: 'Viso, occhi, labbra e unghie', ready: true },
+  { id: 'orale', name: 'Igiene orale', sub: 'Denti, gengive, alito', ready: true }
 ];
 
 const main = $('#main'), sceneEl = $('#scene');
@@ -33,9 +33,11 @@ function viewHome() {
       <p class="lead">Entra in una porta e fai un giro in 3D. In ogni punto ti diciamo cosa serve e quali marche scegliere: quelle che non testano sugli animali e quelle da evitare, con la fonte.</p>
     </section>
     <section class="section">
-      <div class="doors doors-big">${DOORS.map(d => d.ready
-        ? `<a class="door door-ready" href="#/porta/${d.id}"><span class="door-ico">${svg(d.id)}</span><span><b>${d.name}</b><span class="door-sub">${d.sub}</span><span class="door-cta">Entra</span></span></a>`
-        : `<div class="door is-soon" aria-disabled="true"><span class="door-ico">${svg(d.id)}</span><span><b>${d.name}</b><span class="door-sub">${d.sub}</span><span class="door-count">In arrivo</span></span></div>`).join('')}</div>
+      <div class="door-list">${DOORS.map(d => `
+        <a class="door-row ${d.ready ? '' : 'is-soon'}" href="${d.ready ? '#/porta/' + d.id : '#/'}" ${d.ready ? '' : 'aria-disabled="true"'}>
+          <span class="door-row-text"><b>${d.name}</b><span class="door-sub">${d.sub}</span><span class="door-cta">${d.ready ? 'Entra' : 'In arrivo'}</span></span>
+          <span class="door-row-img" style="background-image:url('img/porta-${d.id}.jpg?v=1')" role="img" aria-label="Anteprima 3D: ${d.name}"></span>
+        </a>`).join('')}</div>
     </section>`;
 }
 
@@ -58,15 +60,17 @@ async function openDoor(id) {
   const d = DOORS.find(x => x.id === id);
   if (!d || !d.ready) { location.hash = '#/'; return; }
   document.body.classList.add('immersive');
+  if (/snap/.test(location.search)) document.body.classList.add('snap');
   sceneEl.hidden = false;
   sceneEl.innerHTML = '<div class="scene-loading"><span class="search-spinner" style="display:inline-block;width:26px;height:26px"></span><b>Apro la porta…</b></div>';
   try {
-    const [data, mod] = await Promise.all([
-      fetch('data/casa.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('dati'); return r.json(); }),
-      import('./casa3d.js?v=18')
+    const [data, engine, sceneMod] = await Promise.all([
+      fetch(`data/${id}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('dati'); return r.json(); }),
+      import('./tour3d.js?v=3'),
+      import(`./scene-${id}.js?v=7`)
     ]);
     if (location.hash !== '#/porta/' + id) return;
-    current = await mod.mountCasa(sceneEl, data, { onExit: () => { location.hash = '#/'; } });
+    current = await engine.mountTour(sceneEl, data, sceneMod[id], { onExit: () => { location.hash = '#/'; } });
   } catch (e) {
     sceneEl.innerHTML = `<div class="scene-loading"><b>Non riesco ad aprire la porta</b><span class="muted small">Controlla la connessione e riprova.</span><a class="btn secondary" href="#/">Torna alle porte</a></div>`;
   }
