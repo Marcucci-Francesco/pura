@@ -1,0 +1,177 @@
+{
+ "_nota": "Marche che appartengono ad aziende presenti nella lista PETA 'Companies That Do Test' (rosso). Solo se la marca non è certificata cruelty-free. Fonte proprietà: pagina indicata.",
+ "checked": "29/11/2026",
+ "list": [
+  {
+   "company": "S.C. Johnson",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/S._C._Johnson_%26_Son",
+   "brands": {
+    "Mr Muscle": [
+     "mr-muscle",
+     "mister-muscle"
+    ],
+    "Glade": [
+     "glade"
+    ],
+    "Pledge": [
+     "pledge"
+    ],
+    "Raid": [
+     "raid"
+    ],
+    "Autan": [
+     "autan"
+    ],
+    "Off!": [
+     "off"
+    ],
+    "Duck": [
+     "duck",
+     "wc-net-duck",
+     "anitra"
+    ],
+    "Windex": [
+     "windex"
+    ],
+    "Baygon": [
+     "baygon"
+    ],
+    "Scrubbing Bubbles": [
+     "scrubbing-bubbles"
+    ],
+    "Ziploc": [
+     "ziploc"
+    ],
+    "Shout": [
+     "shout"
+    ],
+    "Kiwi": [
+     "kiwi"
+    ]
+   }
+  },
+  {
+   "company": "Procter & Gamble",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/List_of_Procter_%26_Gamble_brands",
+   "brands": {
+    "Ariel": [
+     "ariel"
+    ],
+    "Dash": [
+     "dash"
+    ],
+    "Lenor": [
+     "lenor"
+    ],
+    "Fairy": [
+     "fairy",
+     "dreft"
+    ],
+    "Swiffer": [
+     "swiffer"
+    ],
+    "Febreze": [
+     "febreze"
+    ],
+    "Ambi Pur": [
+     "ambi-pur",
+     "ambipur"
+    ],
+    "Mastro Lindo": [
+     "mastro-lindo",
+     "mr-clean",
+     "monsieur-propre",
+     "don-limpio",
+     "meister-proper"
+    ],
+    "Viakal": [
+     "viakal"
+    ],
+    "Tide": [
+     "tide"
+    ],
+    "Downy": [
+     "downy"
+    ],
+    "Bounty": [
+     "bounty"
+    ]
+   }
+  },
+  {
+   "company": "Reckitt Benckiser",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Reckitt",
+   "brands": {
+    "Vanish": [
+     "vanish"
+    ],
+    "Finish": [
+     "finish"
+    ],
+    "Calgon": [
+     "calgon"
+    ],
+    "Air Wick": [
+     "air-wick",
+     "airwick"
+    ],
+    "Cillit Bang": [
+     "cillit-bang",
+     "cillit"
+    ],
+    "Harpic": [
+     "harpic"
+    ],
+    "Napisan": [
+     "napisan"
+    ],
+    "Lysol": [
+     "lysol"
+    ],
+    "Dettol": [
+     "dettol"
+    ],
+    "Woolite": [
+     "woolite"
+    ],
+    "Veet": [
+     "veet"
+    ]
+   }
+  },
+  {
+   "company": "Clorox",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Clorox",
+   "brands": {
+    "Clorox": [
+     "clorox"
+    ],
+    "Pine-Sol": [
+     "pine-sol"
+    ],
+    "Formula 409": [
+     "formula-409"
+    ]
+   }
+  },
+  {
+   "company": "Church & Dwight",
+   "peta": "https://crueltyfree.peta.org/companies-do-test/",
+   "owner_url": "https://en.wikipedia.org/wiki/Church_%26_Dwight",
+   "brands": {
+    "Arm & Hammer": [
+     "arm-hammer",
+     "arm-and-hammer"
+    ],
+    "OxiClean": [
+     "oxiclean",
+     "oxi-clean"
+    ]
+   }
+  }
+ ]
+}

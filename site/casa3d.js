@@ -1,0 +1,509 @@
+/* Pura · Porta Casa: casa 3D disegnata in codice (Three.js) con tour guidato a tappe.
+   Stile "plastico": muri bianco latte, legno chiaro, verde. Fuori si vede la casa intera con il tetto;
+   dentro il tetto sparisce e i muri si abbassano, come un plastico tagliato. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const COL = {
+  wall: 0xf2efe8, slab: 0xf7f6f2, wood: 0xd6b48a, woodDark: 0x9c7552, tile: 0xd5dbe0, tileWarm: 0xe0d7ca,
+  dark: 0x3a3a3c, mid: 0x8e8e93, metal: 0xc7cacf, white: 0xffffff, green: 0x34c759, greenDark: 0x248a3d,
+  leaf: 0x5fbf72, leaf2: 0x3f9f55, lawn: 0xb5d9a2, path: 0xe6dfd3, roof: 0x55565b, glass: 0xcfe8ff,
+  fabric: 0xe8efe4, duvet: 0xcfe6d3, pillow: 0xffffff, terracotta: 0xd9a07b, soil: 0x8a6a52, flower1: 0xf4a6b8,
+  flower2: 0xffd66b, flower3: 0xffffff, rug: 0x9fd1ad, bottleA: 0x8fd3a0, bottleB: 0xa8cff0, bottleC: 0xf2d38b
+};
+const WALL_H = 2.7, WALL_T = 0.16;
+
+// Tappe del tour: posizione della telecamera e punto guardato
+const STOPS = [
+  { room: 'esterno', pos: [15, 9.5, 19], target: [-1.5, 1.2, 0] },
+  { room: 'ingresso', pos: [0.6, 7.2, 10.4], target: [0.5, 0.3, 1.9] },
+  { room: 'cucina', pos: [-3.4, 6.4, 8.6], target: [-3.5, 0.4, 1.9] },
+  { room: 'bagno', pos: [4.3, 6.4, 8.4], target: [4.1, 0.4, 1.9] },
+  { room: 'lavanderia', pos: [-11.5, 6.6, -1.6], target: [-4.0, 0.4, -2.1] },
+  { room: 'camera', pos: [2.1, 7.0, 4.4], target: [2.1, 0.4, -2.1] },
+  { room: 'balcone', pos: [3.6, 5.2, -12.5], target: [3.6, 0.4, -5.2] },
+  { room: 'giardino', pos: [-10.8, 7.2, 13.5], target: [-11, 0.2, 2.2] }
+];
+
+// Dove stanno i punti cliccabili (id delle zone in config/zones.json)
+const ANCHORS = {
+  pavimenti: [0.5, 0.15, 1.5],
+  tavolo: [-3.5, 0.95, 2.6], lavello: [-4.3, 1.15, 0.35], lavastoviglie: [-3.35, 0.55, 0.75], fornelli: [-2.6, 1.15, 0.35],
+  wc: [2.75, 0.75, 0.45], doccia: [5.25, 1.3, 0.85], specchio: [2.35, 1.45, 2.9],
+  lavatrice: [-5.35, 1.05, -3.35], ammorbidente: [-3.0, 1.45, -3.65],
+  aria: [0.75, 0.95, -3.55], tessuti: [2.4, 0.75, -2.6], mobili: [5.4, 1.15, -3.55],
+  esterni: [2.4, 0.15, -5.6], zanzare: [3.6, 0.95, -5.4], vasi: [5.6, 0.8, -6.1],
+  concimi: [-11.6, 0.6, 0.6], antiparassitari: [-10.2, 0.5, 5.3]
+};
+
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function mountCasa(container, data, { onExit } = {}) {
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+  const rooms = data.rooms, zones = data.zones;
+  const zoneById = Object.fromEntries(zones.map(z => [z.id, z]));
+
+  /* ---------- Interfaccia sopra la scena ---------- */
+  container.innerHTML = `
+    <canvas class="scene-canvas" aria-label="Casa 3D"></canvas>
+    <div class="scene-pins" aria-live="polite"></div>
+    <button class="scene-back glass-strong" data-exit><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Porte</button>
+    <div class="scene-title glass-strong"><span class="scene-door">Casa</span><span class="scene-room" id="sceneRoom"></span></div>
+    <div class="scene-loading" id="sceneLoading"><span class="search-spinner" style="display:inline-block;width:26px;height:26px"></span><b>Preparo la casa…</b></div>
+    <div class="tour-bar glass-strong">
+      <div class="tour-text"><p class="eyebrow" id="tourStep"></p><h2 id="tourName"></h2><p id="tourIntro"></p></div>
+      <div class="tour-zones" id="tourZones"></div>
+      <div class="tour-nav">
+        <button class="tour-btn" data-prev aria-label="Tappa precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="tour-dots" role="tablist"></div>
+        <button class="tour-btn tour-next" data-next><span id="nextLabel">Avanti</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="tour-hint">${isTouch ? 'Trascina per guardarti intorno · tocca i punti verdi' : 'Trascina per guardarti intorno · clicca i punti verdi'}</p>
+    </div>
+    <aside class="zone-panel glass-strong" id="zonePanel" hidden aria-modal="false" role="dialog" aria-labelledby="zoneTitle"></aside>`;
+  const canvas = container.querySelector('canvas');
+  const pinsEl = container.querySelector('.scene-pins');
+  const dotsEl = container.querySelector('.tour-dots');
+  const panel = container.querySelector('#zonePanel');
+
+  /* ---------- Motore 3D ---------- */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 2 : 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xedf1ea);
+  scene.fog = new THREE.Fog(0xedf1ea, 40, 80);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.rotateSpeed = 0.55;
+  controls.zoomSpeed = 0.6;
+  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.minPolarAngle = Math.PI * 0.12;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d8c0, 0.4));
+  const sun = new THREE.DirectionalLight(0xfff1df, 2.6);
+  sun.position.set(12, 22, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 4;
+  scene.add(sun);
+
+  /* ---------- Mattoncini per costruire ---------- */
+  const mats = new Map();
+  const mat = (color, o = {}) => {
+    const key = color + JSON.stringify(o);
+    if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.82, metalness: o.metal ?? 0, flatShading: !!o.flat, transparent: !!o.opacity, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.emissiveIntensity ?? 0 }));
+    return mats.get(key);
+  };
+  const world = new THREE.Group(); scene.add(world);
+  const walls = new THREE.Group(); world.add(walls);
+  const roof = new THREE.Group(); world.add(roof);
+
+  function add(mesh, parent = world, { cast = true, receive = true } = {}) {
+    mesh.castShadow = cast; mesh.receiveShadow = receive; parent.add(mesh); return mesh;
+  }
+  function box(w, h, d, color, x, y, z, o = {}) {
+    const r = Math.min(o.r ?? 0.03, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002);
+    const g = r > 0.004 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.Mesh(g, o.m || mat(color, o));
+    m.position.set(x, y, z);
+    if (o.ry) m.rotation.y = o.ry;
+    return add(m, o.parent || world, o);
+  }
+  function cyl(rt, rb, h, color, x, y, z, o = {}) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, o.seg || 28), o.m || mat(color, o));
+    m.position.set(x, y, z);
+    if (o.rx) m.rotation.x = o.rx;
+    if (o.rz) m.rotation.z = o.rz;
+    return add(m, o.parent || world, o);
+  }
+  function ball(r, color, x, y, z, o = {}) {
+    const g = o.ico ? new THREE.IcosahedronGeometry(r, o.detail ?? 1) : new THREE.SphereGeometry(r, 24, 16);
+    const m = new THREE.Mesh(g, o.m || mat(color, o));
+    m.position.set(x, y, z);
+    if (o.sy) m.scale.y = o.sy;
+    return add(m, o.parent || world, o);
+  }
+  // Muro dritto con aperture: {a, b, bottom, top, glass} misurate dall'inizio del muro
+  function wall(x1, z1, x2, z2, openings = []) {
+    const alongX = z1 === z2;
+    const len = alongX ? x2 - x1 : z2 - z1;
+    const piece = (s, e, y0, y1, m) => {
+      if (e - s < 0.01 || y1 - y0 < 0.01) return;
+      const c = (s + e) / 2;
+      const [w, d] = alongX ? [e - s, WALL_T] : [WALL_T, e - s];
+      const g = new THREE.BoxGeometry(w, y1 - y0, d);
+      const mesh = new THREE.Mesh(g, m || mat(COL.wall, { rough: 0.9 }));
+      mesh.position.set(alongX ? x1 + c : x1, (y0 + y1) / 2, alongX ? z1 : z1 + c);
+      add(mesh, walls, { cast: !m, receive: true });
+    };
+    let cur = 0;
+    openings.sort((p, q) => p.a - q.a).forEach(o => {
+      piece(cur, o.a, 0, WALL_H);
+      piece(o.a, o.b, 0, o.bottom);
+      piece(o.a, o.b, o.top, WALL_H);
+      if (o.glass) piece(o.a, o.b, o.bottom, o.top, mat(COL.glass, { opacity: 0.32, rough: 0.05 }));
+      cur = o.b;
+    });
+    piece(cur, len, 0, WALL_H);
+  }
+  const door = (a, b) => ({ a, b, bottom: 0, top: 2.15 });
+  const win = (a, b) => ({ a, b, bottom: 0.95, top: 2.05, glass: true });
+
+  /* ---------- Terreno, casa, stanze ---------- */
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(46, 64), mat(COL.lawn, { rough: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.32;
+  add(ground, world, { cast: false });
+  box(12.5, 0.32, 8.5, COL.slab, 0, -0.16, 0, { r: 0.04 });
+  // pavimenti delle stanze
+  const floor = (x1, z1, x2, z2, color) => box(x2 - x1, 0.04, z2 - z1, color, (x1 + x2) / 2, 0.02, (z1 + z2) / 2, { r: 0, cast: false });
+  floor(-6, 0, -1, 4, COL.tileWarm);   // cucina
+  floor(-1, 0, 2, 4, COL.wood);        // ingresso
+  floor(2, 0, 6, 4, COL.tile);         // bagno
+  floor(-6, -4, -2, 0, COL.tile);      // lavanderia
+  floor(-2, -4, 6, 0, COL.wood);       // camera
+
+  // muri esterni e interni
+  wall(-6, 4, 6, 4, [win(1.4, 3.2), door(5.8, 6.95), win(9.2, 10.7)]);
+  wall(-6, -4, 6, -4, [win(1.2, 2.6), win(5, 6.6), { a: 10, b: 11.3, bottom: 0, top: 2.2, glass: true }]);
+  wall(-6, -4, -6, 4, [win(5, 6.6)]);
+  wall(6, -4, 6, 4, [win(1, 2.5), win(5.4, 6.4)]);
+  wall(-1, 0, -1, 4, [door(1.2, 2.3)]);
+  wall(2, 0, 2, 4, [door(1.5, 2.4)]);
+  wall(-6, 0, 6, 0, [door(4.0, 4.85), door(6.2, 7.1)]);
+  wall(-2, -4, -2, 0);
+
+  // tetto a due falde (sparisce quando si entra)
+  const roofMat = new THREE.MeshStandardMaterial({ color: COL.roof, roughness: 0.75, transparent: true, opacity: 1 });
+  const wallTopMat = new THREE.MeshStandardMaterial({ color: COL.wall, roughness: 0.9, transparent: true, opacity: 1 });
+  const ang = Math.atan2(2.1, 4.6), slope = Math.hypot(4.6, 2.1) + 0.1;
+  [1, -1].forEach(s => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.16, slope), roofMat);
+    p.position.set(0, WALL_H + 1.05, s * 2.3);
+    p.rotation.x = s * ang;
+    add(p, roof);
+  });
+  const tri = new THREE.Shape([new THREE.Vector2(-4.1, 0), new THREE.Vector2(4.1, 0), new THREE.Vector2(0, 1.9)]);
+  [-6, 6].forEach(x => {
+    const g = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: WALL_T, bevelEnabled: false }), wallTopMat);
+    g.rotation.y = Math.PI / 2; g.position.set(x - WALL_T / 2, WALL_H, 0);
+    add(g, roof);
+  });
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.7), roofMat); chim.position.set(3.2, WALL_H + 1.9, -1.2); add(chim, roof);
+
+  /* ---------- Ingresso ---------- */
+  box(1.8, 0.02, 2.4, COL.rug, 0.5, 0.05, 2.2, { r: 0, cast: false });
+  box(1.1, 0.55, 0.35, COL.wood, -0.35, 0.3, 3.65);            // scarpiera
+  cyl(0.03, 0.03, 1.7, COL.dark, 1.65, 0.85, 3.6, { seg: 10 }); // attaccapanni
+  ball(0.16, COL.fabric, 1.65, 1.45, 3.6, { sy: 1.6 });
+  cyl(0.17, 0.13, 0.32, COL.terracotta, -0.65, 0.18, 0.4);       // pianta
+  ball(0.32, COL.leaf, -0.65, 0.62, 0.4, { ico: true, flat: true });
+  // gradino e vialetto fuori dalla porta
+  box(1.6, 0.16, 0.7, COL.slab, 0.35, -0.08, 4.55, { r: 0.04 });
+  for (let i = 0; i < 6; i++) box(0.9, 0.06, 0.6, COL.path, 0.35 + (i % 2 ? 0.15 : -0.15), -0.29, 5.5 + i * 0.95, { r: 0.08, cast: false });
+
+  /* ---------- Cucina ---------- */
+  box(3.6, 0.88, 0.62, COL.white, -4.0, 0.44, 0.36);             // mobili bassi
+  box(3.66, 0.05, 0.66, COL.dark, -4.0, 0.905, 0.36, { r: 0.01 }); // piano
+  box(0.62, 0.05, 0.44, COL.metal, -4.3, 0.93, 0.36, { metal: 0.6, rough: 0.3 }); // lavello
+  cyl(0.025, 0.025, 0.32, COL.metal, -4.3, 1.08, 0.18, { metal: 0.7, rough: 0.25, seg: 10 });
+  box(0.6, 0.72, 0.03, COL.tile, -3.35, 0.47, 0.68, { r: 0.01 }); // lavastoviglie
+  box(0.4, 0.03, 0.03, COL.dark, -3.35, 0.78, 0.7, { r: 0.01 });
+  [[-2.75, 0.22], [-2.45, 0.22], [-2.75, 0.5], [-2.45, 0.5]].forEach(([x, z]) => cyl(0.1, 0.1, 0.02, COL.dark, x, 0.94, z)); // fornelli
+  box(0.7, 2.0, 0.66, COL.white, -5.55, 1.0, 0.38);              // frigo
+  box(0.03, 0.5, 0.03, COL.metal, -5.25, 1.2, 0.72, { r: 0.01 });
+  box(1.7, 0.06, 0.95, COL.wood, -3.5, 0.76, 2.6);               // tavolo
+  [[-4.25, 2.2], [-2.75, 2.2], [-4.25, 3.0], [-2.75, 3.0]].forEach(([x, z]) => box(0.06, 0.74, 0.06, COL.woodDark, x, 0.37, z, { r: 0.01 }));
+  [[-4.0, 1.85], [-3.0, 1.85], [-4.0, 3.35], [-3.0, 3.35]].forEach(([x, z], i) => { // sedie
+    box(0.46, 0.05, 0.44, COL.white, x, 0.46, z);
+    box(0.46, 0.5, 0.05, COL.white, x, 0.73, z + (i < 2 ? -0.2 : 0.2));
+    [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].forEach(([dx, dz]) => box(0.035, 0.44, 0.035, COL.mid, x + dx, 0.22, z + dz, { r: 0.005 }));
+  });
+  cyl(0.08, 0.06, 0.14, COL.white, -3.5, 0.86, 2.6); ball(0.1, COL.leaf, -3.5, 0.99, 2.6, { ico: true, flat: true });
+
+  /* ---------- Bagno ---------- */
+  box(1.25, 0.08, 1.25, COL.white, 5.25, 0.06, 0.75);            // piatto doccia
+  box(0.03, 1.95, 1.25, COL.glass, 4.62, 1.05, 0.75, { m: mat(COL.glass, { opacity: 0.3, rough: 0.05 }), cast: false });
+  box(1.25, 1.95, 0.03, COL.glass, 5.25, 1.05, 1.37, { m: mat(COL.glass, { opacity: 0.3, rough: 0.05 }), cast: false });
+  cyl(0.02, 0.02, 1.8, COL.metal, 5.75, 1.0, 0.25, { metal: 0.7, rough: 0.25, seg: 8 });
+  cyl(0.12, 0.12, 0.03, COL.metal, 5.62, 1.9, 0.3, { metal: 0.7, rough: 0.25 });
+  box(0.42, 0.4, 0.55, COL.white, 2.75, 0.2, 0.45, { r: 0.12 }); // wc
+  box(0.4, 0.06, 0.5, COL.white, 2.75, 0.43, 0.48, { r: 0.03 });
+  box(0.42, 0.4, 0.18, COL.white, 2.75, 0.62, 0.22, { r: 0.05 });
+  box(0.55, 0.82, 1.0, COL.wood, 2.4, 0.41, 2.9);                // mobile lavabo
+  box(0.5, 0.08, 0.6, COL.white, 2.42, 0.86, 2.9, { r: 0.04 });
+  box(0.05, 0.75, 0.85, COL.metal, 2.2, 1.45, 2.9, { metal: 0.9, rough: 0.08 }); // specchio
+  box(0.03, 0.8, 0.9, COL.dark, 2.17, 1.45, 2.9, { r: 0.01 });
+  box(0.9, 0.02, 0.6, COL.rug, 3.6, 0.05, 2.4, { r: 0, cast: false });
+
+  /* ---------- Lavanderia ---------- */
+  const washer = (x) => {
+    box(0.62, 0.86, 0.62, COL.white, x, 0.43, -3.55, { r: 0.05 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 12, 40), mat(COL.metal, { metal: 0.6, rough: 0.3 }));
+    ring.position.set(x, 0.42, -3.23); add(ring);
+    cyl(0.18, 0.18, 0.02, COL.glass, x, 0.42, -3.23, { rx: Math.PI / 2, m: mat(0x9fb8c9, { rough: 0.1, metal: 0.2 }) });
+    box(0.4, 0.06, 0.02, COL.tile, x, 0.76, -3.24, { r: 0.01 });
+  };
+  washer(-5.35); washer(-4.6);
+  box(1.4, 0.04, 0.3, COL.wood, -3.0, 1.2, -3.8, { r: 0.01 });   // mensola
+  [[-3.5, COL.bottleA], [-3.25, COL.bottleB], [-2.95, COL.bottleC], [-2.65, COL.bottleA]].forEach(([x, c], i) => {
+    cyl(0.07, 0.08, 0.26 + (i % 2) * 0.06, c, x, 1.36 + (i % 2) * 0.03, -3.8);
+    cyl(0.03, 0.03, 0.06, COL.white, x, 1.53 + (i % 2) * 0.06, -3.8, { seg: 10 });
+  });
+  cyl(0.28, 0.22, 0.45, COL.wood, -2.7, 0.23, -1.0);             // cesto
+  ball(0.22, COL.fabric, -2.7, 0.46, -1.0, { sy: 0.5 });
+  box(1.2, 0.04, 0.5, COL.metal, -4.4, 1.0, -1.3, { metal: 0.5, rough: 0.35 }); // stendino
+  [-4.9, -3.9].forEach(x => cyl(0.015, 0.015, 1.0, COL.metal, x, 0.5, -1.3, { seg: 8 }));
+
+  /* ---------- Camera ---------- */
+  box(1.9, 0.3, 2.15, COL.wood, 2.4, 0.2, -2.75);                // letto
+  box(1.82, 0.22, 2.05, COL.white, 2.4, 0.46, -2.78, { r: 0.08 });
+  box(1.86, 0.08, 1.35, COL.duvet, 2.4, 0.6, -2.35, { r: 0.04 });
+  [1.95, 2.85].forEach(x => box(0.7, 0.14, 0.42, COL.pillow, x, 0.64, -3.45, { r: 0.07 }));
+  box(1.95, 0.9, 0.1, COL.woodDark, 2.4, 0.55, -3.88);
+  [0.75, 4.05].forEach(x => {                                     // comodini e lampade
+    box(0.5, 0.5, 0.42, COL.wood, x, 0.25, -3.6);
+    cyl(0.05, 0.08, 0.3, COL.white, x + (x < 2 ? 0.1 : 0), 0.65, -3.6);
+    cyl(0.12, 0.16, 0.18, COL.fabric, x + (x < 2 ? 0.1 : 0), 0.86, -3.6, { emissive: 0xfff3d6, emissiveIntensity: 0.25 });
+  });
+  cyl(0.06, 0.07, 0.12, COL.white, 0.62, 0.56, -3.55);            // diffusore
+  [[-0.03, 0.02], [0.03, -0.01], [0, 0.03]].forEach(([dx, dz]) => cyl(0.004, 0.004, 0.22, COL.woodDark, 0.62 + dx, 0.72, -3.55 + dz, { seg: 5, rz: dx * 4 }));
+  box(1.0, 2.2, 0.62, COL.white, -1.5, 1.1, -2.9);               // armadio
+  box(0.02, 2.0, 0.02, COL.mid, -1.5, 1.1, -2.58, { r: 0 });
+  box(1.2, 0.85, 0.48, COL.wood, 5.4, 0.43, -3.65);              // cassettiera
+  [0.2, 0.45, 0.7].forEach(y => box(1.1, 0.01, 0.01, COL.woodDark, 5.4, y, -3.4, { r: 0 }));
+  box(2.4, 0.02, 1.6, COL.rug, 2.4, 0.05, -0.95, { r: 0, cast: false });
+
+  /* ---------- Balcone (terrazzo dietro la camera) ---------- */
+  box(5.4, 0.3, 2.6, COL.tile, 3.5, -0.15, -5.3, { r: 0.03 });
+  const rail = mat(COL.white);
+  for (let x = 0.9; x <= 6.15; x += 0.75) box(0.05, 0.95, 0.05, 0, x, 0.48, -6.55, { m: rail, r: 0.01 });
+  for (let z = -6.55; z <= -4.1; z += 0.75) { box(0.05, 0.95, 0.05, 0, 6.15, 0.48, z, { m: rail, r: 0.01 }); box(0.05, 0.95, 0.05, 0, 0.85, 0.48, z, { m: rail, r: 0.01 }); }
+  box(5.35, 0.05, 0.07, 0, 3.5, 0.97, -6.55, { m: rail, r: 0.01 });
+  box(0.07, 0.05, 2.5, 0, 6.15, 0.97, -5.3, { m: rail, r: 0.01 });
+  box(0.07, 0.05, 2.5, 0, 0.85, 0.97, -5.3, { m: rail, r: 0.01 });
+  box(5.3, 0.8, 0.02, COL.glass, 3.5, 0.5, -6.55, { m: mat(COL.glass, { opacity: 0.22, rough: 0.05 }), cast: false });
+  cyl(0.32, 0.32, 0.04, COL.white, 3.6, 0.72, -5.4); cyl(0.03, 0.03, 0.7, COL.mid, 3.6, 0.36, -5.4, { seg: 8 }); // tavolino
+  cyl(0.06, 0.06, 0.1, COL.white, 3.6, 0.79, -5.4);                                                                 // candela citronella
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 10), mat(0xffc65a, { emissive: 0xffa21c, emissiveIntensity: 1.6 })); flame.position.set(3.6, 0.88, -5.4); add(flame, world, { cast: false });
+  [2.85, 4.35].forEach(x => { box(0.5, 0.05, 0.5, COL.wood, x, 0.45, -5.4); box(0.5, 0.45, 0.05, COL.wood, x, 0.7, -5.4 + (x < 3.6 ? 0 : 0) - 0.23); });
+  [[5.6, -6.1], [5.05, -6.15], [1.4, -6.1]].forEach(([x, z], i) => {
+    cyl(0.2, 0.15, 0.34, COL.terracotta, x, 0.17, z);
+    ball(0.26 + i * 0.04, i % 2 ? COL.leaf2 : COL.leaf, x, 0.55, z, { ico: true, flat: true });
+  });
+
+  /* ---------- Giardino ---------- */
+  const tree = (x, z, s = 1) => {
+    cyl(0.12 * s, 0.16 * s, 1.6 * s, COL.woodDark, x, -0.32 + 0.8 * s, z, { seg: 10 });
+    ball(0.95 * s, COL.leaf2, x, 1.9 * s - 0.32, z, { ico: true, flat: true });
+    ball(0.7 * s, COL.leaf, x + 0.45 * s, 2.35 * s - 0.32, z + 0.2 * s, { ico: true, flat: true });
+    ball(0.6 * s, COL.leaf, x - 0.4 * s, 2.5 * s - 0.32, z - 0.25 * s, { ico: true, flat: true });
+  };
+  tree(-13.6, -2.4, 1.25); tree(-9.2, -3.2, 1.0); tree(9.5, 6.5, 1.1); tree(10.5, -5, 1.3); tree(-14.2, 7.5, 0.9);
+  // orto rialzato
+  [[-11.6, 0.2], [-11.6, 1.6]].forEach(([x, z]) => {
+    box(2.4, 0.42, 0.95, COL.wood, x, -0.11, z, { r: 0.03 });
+    box(2.3, 0.04, 0.85, COL.soil, x, 0.11, z, { r: 0, cast: false });
+    for (let i = 0; i < 5; i++) ball(0.13, i % 2 ? COL.leaf : COL.leaf2, x - 0.9 + i * 0.45, 0.22, z, { ico: true, flat: true, detail: 0 });
+  });
+  // aiuola fiorita
+  const bed = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.12, 40), mat(COL.soil)); bed.scale.z = 0.7; bed.position.set(-10.2, -0.27, 5.3); add(bed);
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.4, r = 0.25 + (i % 5) * 0.22;
+    const x = -10.2 + Math.cos(a) * r, z = 5.3 + Math.sin(a) * r * 0.7;
+    cyl(0.01, 0.01, 0.3, COL.greenDark, x, -0.08, z, { seg: 5, cast: false });
+    ball(0.08, [COL.flower1, COL.flower2, COL.flower3][i % 3], x, 0.09, z, { ico: true, flat: true, detail: 0 });
+  }
+  box(0.9, 0.1, 0.35, COL.wood, -8.8, 0.15, 3.0); [-9.15, -8.45].forEach(x => box(0.06, 0.45, 0.3, COL.woodDark, x, -0.1, 3.0)); // panchina
+  cyl(0.15, 0.17, 0.3, COL.green, -9.0, -0.15, 1.6); cyl(0.02, 0.03, 0.35, COL.green, -8.8, -0.05, 1.6, { rz: -1.0, seg: 8 }); // annaffiatoio
+  for (let x = -14.6; x <= -8.2; x += 0.9) box(0.95, 0.75, 0.6, COL.leaf2, x, 0.05, -4.6, { r: 0.25, flat: true }); // siepe
+  // cespugli davanti casa e cassetta della posta
+  [[-1.0, 4.9], [1.7, 4.9], [-5.2, 4.8], [5.2, 4.8]].forEach(([x, z]) => ball(0.42, COL.leaf, x, -0.12, z, { ico: true, flat: true }));
+  box(0.32, 0.26, 0.42, COL.green, 2.6, 0.75, 9.8, { r: 0.08 }); cyl(0.03, 0.03, 1.0, COL.dark, 2.6, 0.18, 9.8, { seg: 8 });
+
+  /* ---------- Punti cliccabili ---------- */
+  const pinEls = new Map();
+  zones.forEach(z => {
+    if (!ANCHORS[z.id]) return;
+    const b = document.createElement('button');
+    b.className = 'pin'; b.dataset.zone = z.id; b.hidden = true;
+    b.innerHTML = `<span class="pin-dot"></span><span class="pin-label">${esc(z.title)}</span>`;
+    b.setAttribute('aria-label', z.title);
+    pinsEl.appendChild(b);
+    pinEls.set(z.id, { el: b, pos: new THREE.Vector3(...ANCHORS[z.id]), room: z.room });
+  });
+
+  /* ---------- Tour ---------- */
+  let stop = 0, tween = null, wallScale = 1, roofOpacity = 1;
+  const roomName = (id) => (rooms.find(r => r.id === id) || {}).name || id;
+  dotsEl.innerHTML = STOPS.map((s, i) => `<button class="tour-dot" data-stop="${i}" role="tab" aria-label="${esc(roomName(s.room))}"></button>`).join('');
+
+  function framing(s) {
+    // su schermi stretti (telefono in verticale) allontano la telecamera
+    const aspect = container.clientWidth / Math.max(1, container.clientHeight);
+    const k = aspect < 0.8 ? 1.75 : aspect < 1.2 ? 1.3 : 1;
+    const t = new THREE.Vector3(...s.target), p = new THREE.Vector3(...s.pos);
+    return { target: t, pos: t.clone().add(p.sub(t).multiplyScalar(k)) };
+  }
+  function goTo(i, instant = false) {
+    stop = Math.max(0, Math.min(STOPS.length - 1, i));
+    const s = STOPS[stop], f = framing(s);
+    const r = rooms.find(x => x.id === s.room) || { name: s.room, intro: '' };
+    container.querySelector('#tourStep').textContent = `Tappa ${stop + 1} di ${STOPS.length}`;
+    container.querySelector('#tourName').textContent = r.name;
+    container.querySelector('#tourIntro').textContent = r.intro;
+    container.querySelector('#sceneRoom').textContent = stop ? r.name : '';
+    container.querySelector('#nextLabel').textContent = stop === 0 ? 'Entra in casa' : stop === STOPS.length - 1 ? 'Ricomincia' : 'Avanti';
+    container.querySelector('[data-prev]').disabled = stop === 0;
+    container.querySelector('#tourZones').innerHTML = zones.filter(z => z.room === s.room)
+      .map(z => `<button class="zone-chip" data-zone="${esc(z.id)}">${esc(z.title)}</button>`).join('');
+    dotsEl.querySelectorAll('.tour-dot').forEach((d, j) => { d.classList.toggle('is-on', j === stop); d.setAttribute('aria-selected', j === stop); });
+    closeZone();
+    controls.autoRotate = stop === 0;
+    controls.autoRotateSpeed = 0.35;
+    if (instant) { camera.position.copy(f.pos); controls.target.copy(f.target); tween = null; return; }
+    tween = { t0: performance.now(), dur: 1700, fromP: camera.position.clone(), fromT: controls.target.clone(), toP: f.pos, toT: f.target };
+  }
+
+  /* ---------- Scheda della zona ---------- */
+  function listHTML(items, kind) {
+    if (!items.length) {
+      return `<p class="muted small">${kind === 'best'
+        ? 'Tra le marche che conosciamo per questo uso nessuna è certificata cruelty-free.'
+        : 'Nessuna marca di questo uso compare nelle liste di chi fa test sugli animali.'}</p>`;
+    }
+    return `<ul class="brand-list">${items.map(b => `<li>
+      <i class="rb ${kind === 'best' ? 'green' : 'red'}"></i>
+      <div><b>${esc(b.name)}</b><span>${esc(b.why)}${b.url ? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">fonte</a>` : ''}</span>
+      ${b.group ? `<span class="grp">Fa parte del gruppo ${esc(b.group)}, non certificato per tutte le sue marche · <a href="${esc(b.group_url)}" target="_blank" rel="noopener">fonte</a></span>` : ''}</div></li>`).join('')}</ul>`;
+  }
+  function openZone(id) {
+    const z = zoneById[id]; if (!z) return;
+    pinEls.forEach(p => p.el.classList.toggle('is-active', p.el.dataset.zone === id));
+    container.querySelectorAll('.zone-chip').forEach(c => c.classList.toggle('is-on', c.dataset.zone === id));
+    panel.innerHTML = `
+      <button class="sheet-close" data-close-zone aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+      <p class="eyebrow">${esc(roomName(z.room))}</p>
+      <h2 id="zoneTitle">${esc(z.title)}</h2>
+      <p class="gesto">${esc(z.gesto)}</p>
+      ${z.law ? `<p class="law">${esc(z.law.text)} · <a href="${esc(z.law.url)}" target="_blank" rel="noopener">fonte</a></p>` : ''}
+      <section><h3><i class="rb green"></i>Le migliori</h3>${listHTML(z.best, 'best')}</section>
+      <section><h3><i class="rb red"></i>Le peggiori</h3>${listHTML(z.worst, 'worst')}</section>
+      ${z.unknown_count ? `<details class="unknown"><summary>Altre ${z.unknown_count} ${z.unknown_count === 1 ? 'marca non è verificabile' : 'marche non sono verificabili'}</summary>
+        <p>${z.unknown.map(esc).join(', ')}${z.unknown_count > z.unknown.length ? ` e altre ${z.unknown_count - z.unknown.length}` : ''}.</p>
+        <p class="source">Non compaiono né nelle liste delle marche certificate cruelty-free né in quelle di chi fa test: non possiamo dire se testano.</p></details>` : ''}
+      <p class="source">Migliori: certificazioni Leaping Bunny e PETA. Peggiori: lista PETA "Companies That Do Test" e Cruelty-Free Kitty, anche tramite l'azienda proprietaria. Liste controllate il ${esc(data.checked.brands)}, marche del database aggiornate il ${esc(new Date(data.updated).toLocaleDateString('it-IT'))}.</p>`;
+    panel.hidden = false;
+    requestAnimationFrame(() => panel.classList.add('open'));
+    panel.scrollTop = 0;
+    panel.querySelector('.sheet-close').focus({ preventScroll: true });
+  }
+  function closeZone() {
+    panel.classList.remove('open');
+    pinEls.forEach(p => p.el.classList.remove('is-active'));
+    container.querySelectorAll('.zone-chip').forEach(c => c.classList.remove('is-on'));
+    setTimeout(() => { if (!panel.classList.contains('open')) panel.hidden = true; }, 300);
+  }
+
+  /* ---------- Eventi ---------- */
+  const onClick = (e) => {
+    const t = e.target.closest('[data-next],[data-prev],[data-stop],[data-zone],[data-close-zone],[data-exit]');
+    if (!t) return;
+    if (t.hasAttribute('data-next')) goTo(stop === STOPS.length - 1 ? 0 : stop + 1);
+    else if (t.hasAttribute('data-prev')) goTo(stop - 1);
+    else if (t.dataset.stop) goTo(+t.dataset.stop);
+    else if (t.dataset.zone) openZone(t.dataset.zone);
+    else if (t.hasAttribute('data-close-zone')) closeZone();
+    else if (t.hasAttribute('data-exit') && onExit) onExit();
+  };
+  const onKey = (e) => {
+    if (e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') goTo(stop + 1);
+    else if (e.key === 'ArrowLeft') goTo(stop - 1);
+    else if (e.key === 'Escape') { if (!panel.hidden) closeZone(); else if (onExit) onExit(); }
+  };
+  container.addEventListener('click', onClick);
+  window.addEventListener('keydown', onKey);
+  controls.addEventListener('start', () => { controls.autoRotate = false; });
+
+  function resize() {
+    const w = container.clientWidth, h = container.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 0.8 ? 46 : 38;
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(container);
+  resize();
+  goTo(0, true);
+
+  /* ---------- Ciclo di disegno ---------- */
+  const v = new THREE.Vector3();
+  let raf = 0, first = true, last = performance.now();
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const k1 = 1 - Math.exp(-dt * 5), k2 = 1 - Math.exp(-dt * 6);
+    if (tween) {
+      const k = Math.min(1, (now - tween.t0) / tween.dur), e = ease(k);
+      camera.position.lerpVectors(tween.fromP, tween.toP, e);
+      controls.target.lerpVectors(tween.fromT, tween.toT, e);
+      if (k >= 1) tween = null;
+    }
+    controls.enabled = !tween;
+    controls.update();
+    // fuori: casa intera; dentro: tetto via e muri a mezza altezza
+    const inside = stop > 0;
+    wallScale += ((inside ? 0.36 : 1) - wallScale) * k1;
+    walls.scale.y = wallScale;
+    roofOpacity += ((inside ? 0 : 1) - roofOpacity) * k2;
+    roofMat.opacity = wallTopMat.opacity = roofOpacity;
+    roof.visible = roofOpacity > 0.02;
+    flame.scale.y = 1 + Math.sin(now / 140) * 0.12;
+    renderer.render(scene, camera);
+    // punti cliccabili della stanza corrente
+    const w = container.clientWidth, h = container.clientHeight, room = STOPS[stop].room;
+    pinEls.forEach(p => {
+      const show = p.room === room && !tween;
+      if (!show) { p.el.hidden = true; return; }
+      v.copy(p.pos).project(camera);
+      if (v.z > 1) { p.el.hidden = true; return; }
+      p.el.hidden = false;
+      p.el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px)`;
+    });
+    if (first) { first = false; container.querySelector('#sceneLoading').remove(); }
+  }
+  raf = requestAnimationFrame(frame);
+
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      container.removeEventListener('click', onClick);
+      window.removeEventListener('keydown', onKey);
+      controls.dispose();
+      scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      mats.forEach(m => m.dispose()); roofMat.dispose(); wallTopMat.dispose();
+      envTex.dispose(); pmrem.dispose(); renderer.dispose();
+      container.innerHTML = '';
+    }
+  };
+}

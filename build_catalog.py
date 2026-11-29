@@ -201,6 +201,14 @@ BRANDS = load("brands.json")
 GROUPS = load("groups.json")
 TESTERS = load("testers.json")
 TEST = {t: b for b in TESTERS["list"] for t in b["tags"]}
+# Marche di aziende presenti nella lista PETA (es. Mr Muscle -> S.C. Johnson): contano come "fa test"
+PARENTS = load("parents.json")
+for _co in PARENTS["list"]:
+    for _name, _tags in _co["brands"].items():
+        for _t in _tags:
+            TEST.setdefault(_t, {"name": _name, "tags": _tags, "source": "PETA (azienda " + _co["company"] + ")",
+                                 "url": _co["peta"], "owner": _co["company"], "owner_url": _co["owner_url"]})
+ZONES = load("zones.json")
 # Tipi di prodotto che restano sulla pelle (niente risciacquo): servono per i divieti "solo leave-on"
 LEAVE_ON = {"Crema viso", "Crema corpo", "Crema mani", "Deodorante", "Antitraspirante", "Protezione solare",
             "Balsamo labbra", "Trucco labbra", "Trucco occhi", "Trucco viso", "Trucco", "Styling capelli",
@@ -388,6 +396,102 @@ def read_products(key):
     log(f"  letti {n} prodotti")
 
 
+# ---------------------------------------------------------------- porta Casa: marche per zona
+def brand_display(pr, tag):
+    if tag in CF:
+        return CF[tag]["name"]
+    if tag in TEST:
+        return TEST[tag]["name"]
+    for b in [x.strip() for x in (pr["brands"] or "").split(",")]:
+        if tag_of(b) == tag:
+            return b
+    return (pr["brands"] or tag).split(",")[0].strip()
+
+
+def brand_verdict(tag, banned_labels):
+    """Restituisce (stato, motivo, url) per una marca in una zona."""
+    if tag in CF:
+        b = CF[tag]
+        if banned_labels:
+            r = RULES["banned"][banned_labels[0]]
+            return "worst", "Certificata " + b["cert"] + ", ma un suo prodotto contiene " + r["label"], r["url"]
+        return "best", "Certificata " + b["cert"], b["url"]
+    if tag in TEST:
+        t = TEST[tag]
+        why = ("Appartiene a " + t["owner"] + ", nella lista PETA di chi fa test") if t.get("owner") else ("Nella lista " + t["source"] + " di chi fa test")
+        return "worst", why, t["url"]
+    if banned_labels:
+        r = RULES["banned"][banned_labels[0]]
+        return "worst", "Un suo prodotto contiene " + r["label"], r["url"]
+    return "unknown", "", ""
+
+
+def build_zones(products):
+    casa = [pr for pr in products.values() if pr["door"] == "casa"]
+    out = []
+    for z in ZONES["zones"]:
+        kws = [norm(k) for k in z.get("keywords", [])]
+        exc = [norm(k) for k in z.get("exclude", [])]
+        brands = {}  # tag -> {name, n, banned}
+        for pr in casa:
+            t = TYPES[pr["type"]][1] if pr["type"] is not None else ""
+            text = " " + norm(" ".join([pr["name"], pr["generic"], t])) + " "
+            if not any(has(text, k) or (" " + k) in text for k in kws):
+                continue
+            if any(has(text, k) for k in exc):
+                continue
+            if not pr["btags"]:
+                continue
+            tag = pr["btags"][0]
+            e = brands.setdefault(tag, {"name": brand_display(pr, tag), "n": 0, "banned": set()})
+            e["n"] += 1
+            e["banned"].update(pr["banned"])
+        for name in z.get("curated", []):
+            tag = tag_of(name)
+            if tag not in brands:
+                brands[tag] = {"name": CF[tag]["name"] if tag in CF else name, "n": 0, "banned": set()}
+        best, worst, unknown = [], [], []
+        for tag, e in brands.items():
+            st, why, url = brand_verdict(tag, sorted(e["banned"]))
+            item = {"name": e["name"], "why": why, "url": url, "n": e["n"]}
+            g = GROUP_OF.get(tag) if st == "best" else None
+            if g:
+                item["group"] = g["group"]
+                item["group_url"] = g["url"]
+            if st == "best":
+                best.append(item)
+            elif st == "worst":
+                worst.append(item)
+            else:
+                unknown.append(e)
+        def dedupe(items, key=lambda x: x["name"]):
+            seen, res = {}, []
+            for it in items:
+                k = norm(key(it))
+                if k in seen:
+                    seen[k]["n"] += it["n"]
+                else:
+                    seen[k] = it
+                    res.append(it)
+            return res
+        best, worst, unknown = dedupe(best), dedupe(worst), dedupe(unknown)
+        best.sort(key=lambda x: (bool(x.get("group")), -x["n"], x["name"].lower()))
+        worst.sort(key=lambda x: (-x["n"], x["name"].lower()))
+        unknown.sort(key=lambda x: (-x["n"], x["name"].lower()))
+        zz = {k: z[k] for k in ("id", "room", "title", "gesto") if k in z}
+        if z.get("law"):
+            zz["law"] = z["law"]
+        zz.update(best=best, worst=worst, unknown=[u["name"] for u in unknown[:40]], unknown_count=len(unknown),
+                  products=sum(e["n"] for e in brands.values()))
+        out.append(zz)
+    data = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+            "checked": {"brands": BRANDS["checked"], "testers": TESTERS["checked"], "zones": ZONES["checked"]},
+            "rooms": ZONES["rooms"], "zones": out}
+    with open(os.path.join(OUT, "casa.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    log("· porta Casa: " + ", ".join(f"{z['id']} {len(z['best'])}/{len(z['worst'])}/{z['unknown_count']}" for z in out))
+
+
 # ---------------------------------------------------------------- costruzione
 def main():
     os.makedirs(CACHE, exist_ok=True)
@@ -426,6 +530,12 @@ def main():
             pr["btags"] = [main_tag] + [t for t in pr["btags"] if t != main_tag]
         leave_on = pr["type"] is not None and TYPES[pr["type"]][1] in LEAVE_ON
         known, banned, discussed, allerg, inci = classify(pr["ing_text"], pr["ing_tags"], leave_on)
+        if pr["door"] == "casa":
+            # I divieti in config/rules.json sono del Regolamento Cosmetici: non valgono per i detersivi.
+            # Per la casa quegli ingredienti restano solo "discussi" (giallo), non "vietati" (rosso).
+            for i in banned:
+                inci = [[x[0], "y"] if len(x) > 1 and x[1] == "r" else x for x in inci]
+            banned = []
         brand = next((CF[t] for t in pr["btags"] if t in CF), None)
         tester = None if brand else next((TEST[t] for t in pr["btags"] if t in TEST), None)
         group = next((GROUP_OF[t] for t in pr["btags"] if t in GROUP_OF), None) if brand else None
@@ -440,6 +550,8 @@ def main():
                   bstate=bstate,
                   flags=(1 if red else 0) | (2 if green else 0) | (4 if blue else 0) | (8 if yellow else 0)
                   | (16 if known else 0) | (32 if pr["inferred"] else 0) | (64 if pr["borrowed"] else 0))
+
+    build_zones(products)
 
     # Ordine: prima i più completi e più cercati
     order = sorted(products.values(), key=lambda x: (bool(x["img"]) and x["known"], x["pop"], x["scans"], x["lm"]), reverse=True)

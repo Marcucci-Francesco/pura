@@ -1,6 +1,6 @@
 {
   "_nota": "Marche cruelty-free verificate a mano. Entra solo una marca con fonte verificabile. Aggiornare la data checked a ogni controllo.",
-  "checked": "28/11/2026",
+  "checked": "29/11/2026",
   "list": [
     {
       "name": "Garnier",
@@ -107,6 +107,46 @@
       ],
       "cert": "PETA",
       "url": "https://catrice.eu/en-de/catrice-cares"
+    },
+    {
+      "name": "Bio-D",
+      "tags": [
+        "bio-d"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://ethicalelephant.com/vegan-cruelty-free-cleaning-products/"
+    },
+    {
+      "name": "Astonish",
+      "tags": [
+        "astonish"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://ethicalelephant.com/vegan-cruelty-free-cleaning-products/"
+    },
+    {
+      "name": "Ecozone",
+      "tags": [
+        "ecozone"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://www.ethicalconsumer.org/home-garden/shopping-guide/eco-friendly-cleaning-products"
+    },
+    {
+      "name": "Derbe",
+      "tags": [
+        "derbe"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://www.greenme.it/lifestyle/bellezza/prodotti-igiene-cruelty-free-lista-marchi-etici-2021/"
+    },
+    {
+      "name": "Seventh Generation",
+      "tags": [
+        "seventh-generation"
+      ],
+      "cert": "Leaping Bunny",
+      "url": "https://ethicalelephant.com/vegan-cruelty-free-cleaning-products/"
     }
   ]
 }
