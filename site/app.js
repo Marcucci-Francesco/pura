@@ -67,7 +67,7 @@ async function openDoor(id) {
     const [data, engine, sceneMod] = await Promise.all([
       fetch(`data/${id}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('dati'); return r.json(); }),
       import('./tour3d.js?v=4'),
-      import(`./scene-${id}.js?v=11`)
+      import(`./scene-${id}.js?v=12`)
     ]);
     if (location.hash !== '#/porta/' + id) return;
     current = await engine.mountTour(sceneEl, data, sceneMod[id], { onExit: () => { location.hash = '#/'; } });

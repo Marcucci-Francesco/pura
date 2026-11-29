@@ -9,7 +9,13 @@ function faceRadius(x, y, z) {
   const f = Math.max(0, z) ** 1.5;
   let r = 1;
   r -= 0.13 * f * (G(x, y, -0.34, 0.12, 0.17, 0.11) + G(x, y, 0.34, 0.12, 0.17, 0.11));     // orbite
-  r -= 0.02 * f * (G(x, y, -0.34, 0.11, 0.08, 0.05) + G(x, y, 0.34, 0.11, 0.08, 0.05));   // spazio per il bulbo
+  for (const sx of [-1, 1]) {
+    const ex = sx * 0.34;
+    r += 0.065 * f * G(x, y, ex, 0.19, 0.16, 0.05);                       // palpebra superiore
+    r += 0.03 * f * G(x, y, ex, 0.235, 0.15, 0.02);                       // piega della palpebra
+    r += 0.05 * f * G(x, y, ex, 0.035, 0.14, 0.035);                      // palpebra inferiore
+    r += 0.06 * f * (G(x, y, ex + sx * 0.15, 0.1, 0.045, 0.05) + G(x, y, ex - sx * 0.14, 0.11, 0.04, 0.05)); // angoli (mandorla)
+  }
   r += 0.07 * f * (G(x, y, -0.32, 0.27, 0.2, 0.05) + G(x, y, 0.32, 0.27, 0.2, 0.05));     // arcate sopracciliari
   r += f * (0.08 * G(x, y, 0, 0.06, 0.065, 0.2) + 0.25 * G(x, y, 0, -0.17, 0.085, 0.085));  // naso
   r += 0.08 * f * (G(x, y, -0.11, -0.22, 0.05, 0.04) + G(x, y, 0.11, -0.22, 0.05, 0.04));   // ali del naso
@@ -21,14 +27,14 @@ function faceRadius(x, y, z) {
   r += 0.26 * f * G(x, y, 0, -0.78, 0.21, 0.1);                                           // mento pronunciato e squadrato
   const fs = Math.max(0, z) ** 0.6;
   r += 0.1 * fs * (G(x, y, -0.6, -0.55, 0.15, 0.17) + G(x, y, 0.6, -0.55, 0.15, 0.17));    // angoli della mandibola
-  r += 0.035 * f * (G(x, y, -0.5, -0.08, 0.12, 0.1) + G(x, y, 0.5, -0.08, 0.12, 0.1));    // zigomi
+  r += 0.05 * f * (G(x, y, -0.5, -0.08, 0.13, 0.11) + G(x, y, 0.5, -0.08, 0.13, 0.11));    // zigomi
   return r;
 }
 // Da punto della sfera deformata a punto della testa (proporzioni e mandibola)
 function shape(px, py, pz) {
-  if (py < 0) { const t = Math.min(1, -py); px *= 1 - 0.16 * t ** 2; pz *= 1 - 0.04 * t; if (t > 0.45) py *= 1 + 0.16 * (t - 0.45); }
+  if (py < 0) { const t = Math.min(1, -py); px *= 1 - 0.1 * t ** 2; pz *= 1 - 0.04 * t; if (t > 0.45) py *= 1 + 0.16 * (t - 0.45); }
   if (pz < 0) pz *= 1.08;
-  return [px * 0.9, py * 1.1, pz * 0.98];
+  return [px * 0.92, py * 1.08, pz * 0.98];
 }
 
 /** Punto sulla superficie del viso, per posizionare i punti cliccabili. x, y = coordinate sul volto (-1..1). */
@@ -56,7 +62,7 @@ export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true, ears
     if (makeup) {
       paint(c, 0xf2b8bf, 0.55 * f * (G(x, y, -0.5, -0.18, 0.14, 0.1) + G(x, y, 0.5, -0.18, 0.14, 0.1)));   // fard
       paint(c, 0xb9a3d6, 0.75 * f * (G(x, y, -0.34, 0.19, 0.14, 0.05) + G(x, y, 0.34, 0.19, 0.14, 0.05))); // ombretto
-      paint(c, 0x2b2420, 0.95 * f * (G(x, y, -0.34, 0.135, 0.11, 0.014) + G(x, y, 0.34, 0.135, 0.11, 0.014))); // eyeliner
+      paint(c, 0x1f1a17, 1.2 * f * (G(x, y, -0.35, 0.148, 0.13, 0.013) + G(x, y, 0.35, 0.148, 0.13, 0.013))); // eyeliner e ciglia
       paint(c, 0x5a4033, 0.95 * f * (G(x, y, -0.32, 0.275, 0.17, 0.022) + G(x, y, 0.32, 0.275, 0.17, 0.022))); // sopracciglia
       paint(c, 0xb8323f, 1.6 * f * G(x, y, 0, -0.46, 0.2, 0.075));                                         // rossetto
     } else {
@@ -113,23 +119,9 @@ function buildEyes(K, group, makeup) {
   const R = 0.125;                                             // proporzione reale: l'occhio è ~1/5 della larghezza del viso
   [-1, 1].forEach(s => {
     const sp = facePoint(s * 0.34, 0.112, 0);
-    const c = new THREE.Vector3(sp[0], sp[1], sp[2] - 0.075);
+    const c = new THREE.Vector3(sp[0], sp[1], sp[2] - 0.072);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), eyeM);
     eye.position.copy(c); eye.rotation.y = -s * 0.06; add(eye, group, { cast: false });
-    // palpebre: calotte appena più grandi del bulbo, lasciano scoperta iride e pupilla
-    const tilt = 0.28, axis = new THREE.Vector3(0, Math.cos(tilt), Math.sin(tilt));
-    const up = new THREE.Mesh(new THREE.SphereGeometry(R * 1.1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.3), lidM);
-    up.position.copy(c); up.rotation.x = tilt; add(up, group);
-    const lo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.06, 40, 16, 0, Math.PI * 2, Math.PI * 0.74, Math.PI * 0.26), lidM);
-    lo.position.copy(c); lo.rotation.x = -0.3; add(lo, group);
-    // bordo della palpebra superiore (e ciglia nel trucco): anello sul margine della calotta
-    const rim = (radius, tube, m) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.1 * Math.sin(Math.PI * 0.3), tube, 8, 48), m);
-      ring.position.copy(c).addScaledVector(axis, R * 1.1 * Math.cos(Math.PI * 0.3));
-      ring.rotation.x = -Math.PI / 2 + tilt; add(ring, group, { cast: false });
-    };
-    rim(0, 0.012, lidM);
-    if (makeup) rim(0, 0.016, lashM);
   });
 }
 
