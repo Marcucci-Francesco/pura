@@ -8,13 +8,13 @@ const G = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) 
 function faceRadius(x, y, z) {
   const f = Math.max(0, z) ** 1.5;
   let r = 1;
-  r -= 0.13 * f * (G(x, y, -0.34, 0.12, 0.17, 0.11) + G(x, y, 0.34, 0.12, 0.17, 0.11));     // orbite
+  r -= 0.11 * f * (G(x, y, -0.34, 0.12, 0.18, 0.11) + G(x, y, 0.34, 0.12, 0.18, 0.11));     // orbite
   for (const sx of [-1, 1]) {
     const ex = sx * 0.34;
-    r += 0.065 * f * G(x, y, ex, 0.19, 0.16, 0.05);                       // palpebra superiore
-    r += 0.03 * f * G(x, y, ex, 0.235, 0.15, 0.02);                       // piega della palpebra
-    r += 0.05 * f * G(x, y, ex, 0.035, 0.14, 0.035);                      // palpebra inferiore
-    r += 0.06 * f * (G(x, y, ex + sx * 0.15, 0.1, 0.045, 0.05) + G(x, y, ex - sx * 0.14, 0.11, 0.04, 0.05)); // angoli (mandorla)
+    r += 0.055 * f * G(x, y, ex, 0.195, 0.17, 0.04);                      // palpebra superiore: copre il bordo alto dell'iride
+    r += 0.025 * f * G(x, y, ex, 0.245, 0.16, 0.018);                     // piega della palpebra
+    r += 0.035 * f * G(x, y, ex, 0.025, 0.15, 0.03);                      // palpebra inferiore
+    r += 0.055 * f * (G(x, y, ex + sx * 0.19, 0.095, 0.045, 0.05) + G(x, y, ex - sx * 0.17, 0.11, 0.04, 0.05)); // angoli (mandorla, esterno un po' più basso)
   }
   r += 0.07 * f * (G(x, y, -0.32, 0.27, 0.2, 0.05) + G(x, y, 0.32, 0.27, 0.2, 0.05));     // arcate sopracciliari
   r += f * (0.08 * G(x, y, 0, 0.06, 0.065, 0.2) + 0.25 * G(x, y, 0, -0.17, 0.085, 0.085));  // naso
@@ -62,7 +62,7 @@ export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true, ears
     if (makeup) {
       paint(c, 0xf2b8bf, 0.55 * f * (G(x, y, -0.5, -0.18, 0.14, 0.1) + G(x, y, 0.5, -0.18, 0.14, 0.1)));   // fard
       paint(c, 0xb9a3d6, 0.75 * f * (G(x, y, -0.34, 0.19, 0.14, 0.05) + G(x, y, 0.34, 0.19, 0.14, 0.05))); // ombretto
-      paint(c, 0x1f1a17, 1.2 * f * (G(x, y, -0.35, 0.148, 0.13, 0.013) + G(x, y, 0.35, 0.148, 0.13, 0.013))); // eyeliner e ciglia
+      paint(c, 0x1f1a17, 1.2 * f * (G(x, y, -0.35, 0.162, 0.15, 0.013) + G(x, y, 0.35, 0.162, 0.15, 0.013))); // eyeliner e ciglia
       paint(c, 0x5a4033, 0.95 * f * (G(x, y, -0.32, 0.275, 0.17, 0.022) + G(x, y, 0.32, 0.275, 0.17, 0.022))); // sopracciglia
       paint(c, 0xb8323f, 1.6 * f * G(x, y, 0, -0.46, 0.2, 0.075));                                         // rossetto
     } else {
@@ -116,12 +116,12 @@ function buildEyes(K, group, makeup) {
   const eyeM = new THREE.MeshStandardMaterial({ map: eyeTexture(THREE), roughness: 0.15 }); K.texMats.push(eyeM);
   const lidM = K.mat(SKIN, { rough: 0.55 });
   const lashM = K.mat(0x1d1714, { rough: 0.6 });
-  const R = 0.125;                                             // proporzione reale: l'occhio è ~1/5 della larghezza del viso
+  const R = 0.132;                                             // proporzione reale: l'occhio è ~1/5 della larghezza del viso
   [-1, 1].forEach(s => {
     const sp = facePoint(s * 0.34, 0.112, 0);
-    const c = new THREE.Vector3(sp[0], sp[1], sp[2] - 0.072);
+    const c = new THREE.Vector3(sp[0], sp[1], sp[2] - 0.068);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), eyeM);
-    eye.position.copy(c); eye.rotation.y = -s * 0.06; add(eye, group, { cast: false });
+    eye.position.copy(c); eye.rotation.y = -s * 0.06; eye.scale.set(1.12, 1, 1); add(eye, group, { cast: false });
   });
 }
 

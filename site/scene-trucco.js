@@ -1,5 +1,5 @@
 /* Pura · Porta Trucco: busto truccato (colori dipinti sulla scultura) e una mano con lo smalto. */
-import { buildHead, buildHair, buildHand, facePoint } from './figura.js?v=12';
+import { buildHead, buildHair, buildHand, facePoint } from './figura.js?v=14';
 export const trucco = {
   id: 'trucco', title: 'Trucco', loading: 'Preparo il trucco…', enterLabel: 'Inizia',
   background: 0xf5ecee, shadow: 6, sun: [9, 6, 5], env: 0.45, polar: [0.2, 0.62], zoom: [2.2, 14],
