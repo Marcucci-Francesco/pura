@@ -24,13 +24,13 @@ const WALL_H = 2.7, WALL_T = 0.16;
 
 // Tappe del tour: posizione della telecamera e punto guardato
 const STOPS = [
-  { room: 'esterno', pos: [15, 10.5, 19], target: [-1.5, 1.8, 0], outside: true },
+  { room: 'esterno', pos: [16, 11.5, 20.5], target: [-1.5, 2.4, 0], outside: true },
   { room: 'ingresso', pos: [0.6, 7.2, 10.4], target: [0.5, 0.3, 1.9] },
   { room: 'cucina', pos: [-3.4, 6.4, 8.6], target: [-3.5, 0.4, 1.9] },
   { room: 'bagno', pos: [4.3, 6.4, 8.4], target: [4.1, 0.4, 1.9] },
   { room: 'lavanderia', pos: [-11.5, 6.6, -1.6], target: [-4.0, 0.4, -2.1] },
   { room: 'camera', pos: [2.1, 7.0, 4.4], target: [2.1, 0.4, -2.1] },
-  { room: 'balcone', pos: [6.4, 8.3, 11.8], target: [0.4, 4.8, 1.3], outside: true },
+  { room: 'balcone', pos: [7.6, 9.2, 14.2], target: [0, 5.2, 1.8], outside: true },
   { room: 'giardino', pos: [-10.8, 7.2, 13.5], target: [-11, 0.2, 2.2], outside: true }
 ];
 
@@ -41,7 +41,7 @@ const ANCHORS = {
   wc: [2.75, 0.75, 0.45], doccia: [5.25, 1.3, 0.85], specchio: [2.35, 1.45, 2.9],
   lavatrice: [-5.35, 1.05, -3.35], ammorbidente: [-3.0, 1.45, -3.65],
   aria: [0.75, 0.95, -3.55], tessuti: [2.4, 0.75, -2.6], mobili: [5.4, 1.15, -3.55],
-  esterni: [0.75, 4.66, 1.95], zanzare: [-0.05, 5.25, 1.6], vasi: [1.1, 5.15, 1.75],
+  esterni: [0.2, 4.66, 2.95], zanzare: [-0.85, 5.25, 2.65], vasi: [1.15, 5.3, 2.95],
   concimi: [-11.6, 0.6, 0.6], antiparassitari: [-10.2, 0.5, 5.3]
 };
 
@@ -371,7 +371,8 @@ export async function mountCasa(container, data, { onExit } = {}) {
     m.transparent = true; towerMats.push(m); if (!o.bump) texMats.push(m);
     return m;
   };
-  const TX = 0.4, TZ = 0, TS = 2.2, TB = WALL_H, TT = 6.5, FLOOR = 4.6; // centro, lato, base, cima, piano del balconcino
+  const TX = 0, TZ = 0, TS = 4.0, TB = WALL_H, TT = 7.3, FLOOR = 4.6; // centro, lato (1/3 della casa), base, cima, piano del balconcino
+  const DW = 1.4, DT = 6.7, WW = 1.6, WY0 = 5.0, WY1 = 6.4;           // portafinestra (larghezza, cima) e finestre
   const tWall = tm(COL.wall, { bump: [1, 1.6] }), tTrim = tm(COL.white), tGlass = tm(COL.glass, { rough: 0.05 }), tRoof = tm(COL.roof, { rough: 0.75 });
   tGlass.userData.maxOpacity = 0.32;
   const tbox = (w, h, d, m, x, y, z, cast = true) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.position.set(x, y, z); return add(mesh, tower, { cast, receive: true }); };
@@ -380,27 +381,28 @@ export async function mountCasa(container, data, { onExit } = {}) {
   tbox(TS, TT - TB, WALL_T, tWall, TX, (TB + TT) / 2, TZ - half);
   [-1, 1].forEach(sx => {
     const x = TX + sx * half;
-    tbox(WALL_T, 5.0 - TB, TS, tWall, x, (TB + 5.0) / 2, TZ);
-    tbox(WALL_T, TT - 6.0, TS, tWall, x, (6.0 + TT) / 2, TZ);
-    tbox(WALL_T, 1.0, (TS - 0.9) / 2, tWall, x, 5.5, TZ - half + (TS - 0.9) / 4);
-    tbox(WALL_T, 1.0, (TS - 0.9) / 2, tWall, x, 5.5, TZ + half - (TS - 0.9) / 4);
-    tbox(0.02, 1.0, 0.9, tGlass, x + sx * 0.01, 5.5, TZ, false);
-    tbox(0.06, 0.06, 1.0, tTrim, x + sx * 0.04, 4.98, TZ);
+    tbox(WALL_T, WY0 - TB, TS, tWall, x, (TB + WY0) / 2, TZ);
+    tbox(WALL_T, TT - WY1, TS, tWall, x, (WY1 + TT) / 2, TZ);
+    tbox(WALL_T, WY1 - WY0, (TS - WW) / 2, tWall, x, (WY0 + WY1) / 2, TZ - half + (TS - WW) / 4);
+    tbox(WALL_T, WY1 - WY0, (TS - WW) / 2, tWall, x, (WY0 + WY1) / 2, TZ + half - (TS - WW) / 4);
+    tbox(0.02, WY1 - WY0, WW, tGlass, x + sx * 0.01, (WY0 + WY1) / 2, TZ, false);
+    tbox(0.07, 0.07, WW + 0.1, tTrim, x + sx * 0.05, WY0 - 0.02, TZ);
   });
-  tbox((TS - 0.95) / 2, TT - TB, WALL_T, tWall, TX - half + (TS - 0.95) / 4, (TB + TT) / 2, TZ + half);
-  tbox((TS - 0.95) / 2, TT - TB, WALL_T, tWall, TX + half - (TS - 0.95) / 4, (TB + TT) / 2, TZ + half);
-  tbox(0.95, FLOOR - TB, WALL_T, tWall, TX, (TB + FLOOR) / 2, TZ + half);
-  tbox(0.95, TT - 6.25, WALL_T, tWall, TX, (6.25 + TT) / 2, TZ + half);
-  tbox(0.95, 6.25 - FLOOR, 0.02, tGlass, TX, (FLOOR + 6.25) / 2, TZ + half + 0.02, false);
+  tbox((TS - DW) / 2, TT - TB, WALL_T, tWall, TX - half + (TS - DW) / 4, (TB + TT) / 2, TZ + half);
+  tbox((TS - DW) / 2, TT - TB, WALL_T, tWall, TX + half - (TS - DW) / 4, (TB + TT) / 2, TZ + half);
+  tbox(DW, FLOOR - TB, WALL_T, tWall, TX, (TB + FLOOR) / 2, TZ + half);
+  tbox(DW, TT - DT, WALL_T, tWall, TX, (DT + TT) / 2, TZ + half);
+  tbox(DW, DT - FLOOR, 0.02, tGlass, TX, (FLOOR + DT) / 2, TZ + half + 0.02, false);
+  tbox(0.05, DT - FLOOR, 0.05, tTrim, TX, (FLOOR + DT) / 2, TZ + half + 0.04);
   tbox(TS + 0.3, 0.12, TS + 0.3, tTrim, TX, TT + 0.06, TZ);                // cornicione
-  const pyr = new THREE.Mesh(new THREE.ConeGeometry(TS * 0.86, 1.5, 4, 1), tRoof);
-  pyr.rotation.y = Math.PI / 4; pyr.position.set(TX, TT + 0.12 + 0.75, TZ); add(pyr, tower);
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), tTrim); tip.position.set(TX, TT + 1.68, TZ); add(tip, tower);
+  const pyr = new THREE.Mesh(new THREE.ConeGeometry(TS * 0.84, 2.3, 4, 1), tRoof);
+  pyr.rotation.y = Math.PI / 4; pyr.position.set(TX, TT + 0.12 + 1.15, TZ); add(pyr, tower);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), tTrim); tip.position.set(TX, TT + 2.45, TZ); add(tip, tower);
   // balconcino sporgente sul davanti
-  const BW = 2.0, BD = 1.0, BZ = TZ + half + BD / 2;
+  const BW = 3.0, BD = 1.3, BZ = TZ + half + BD / 2;
   tbox(BW, 0.12, BD, tm(0xe6e1d9, { rough: 0.6 }), TX, FLOOR - 0.06, BZ);
-  [-0.7, 0.7].forEach(dx => {                                           // mensole sotto
-    const br = tbox(0.08, 0.5, 0.08, tTrim, TX + dx, FLOOR - 0.35, TZ + half + 0.35);
+  [-1.1, 0, 1.1].forEach(dx => {                                           // mensole sotto
+    const br = tbox(0.1, 0.65, 0.1, tTrim, TX + dx, FLOOR - 0.42, TZ + half + 0.45);
     br.rotation.x = -0.6;
   });
   const railM = tm(COL.white);
@@ -411,15 +413,15 @@ export async function mountCasa(container, data, { onExit } = {}) {
   tbox(BW, 0.7, 0.02, tGlass, TX, FLOOR + 0.45, BZ + BD / 2 - 0.02, false);
   // vasi, tavolino e candela alla citronella
   const potM = tm(COL.terracotta), leafA = tm(COL.leaf, { rough: 0.9 }), leafB = tm(COL.leaf2, { rough: 0.9 });
-  [[TX + 0.7, BZ + 0.2, leafA], [TX + 0.25, BZ + 0.28, leafB]].forEach(([x, z, lm], i) => {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.1, 0.24, 20), potM); pot.position.set(x, FLOOR + 0.12, z); add(pot, tower);
-    const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19 + i * 0.03, 1), lm); pl.material.flatShading = true; pl.position.set(x, FLOOR + 0.4, z); add(pl, tower);
+  [[TX + 1.15, BZ + 0.3, leafA], [TX + 0.6, BZ + 0.38, leafB], [TX + 1.2, BZ - 0.3, leafB]].forEach(([x, z, lm], i) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.3, 20), potM); pot.position.set(x, FLOOR + 0.15, z); add(pot, tower);
+    const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24 + (i % 2) * 0.05, 1), lm); pl.material.flatShading = true; pl.position.set(x, FLOOR + 0.5, z); add(pl, tower);
   });
-  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 24), tm(COL.white)); tableTop.position.set(TX - 0.45, FLOOR + 0.5, BZ); add(tableTop, tower);
-  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), tm(COL.mid)); tableLeg.position.set(TX - 0.45, FLOOR + 0.25, BZ); add(tableLeg, tower);
-  const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 16), tm(COL.white)); candle.position.set(TX - 0.45, FLOOR + 0.56, BZ); add(candle, tower);
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 24), tm(COL.white)); tableTop.position.set(TX - 0.85, FLOOR + 0.5, BZ); add(tableTop, tower);
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), tm(COL.mid)); tableLeg.position.set(TX - 0.85, FLOOR + 0.25, BZ); add(tableLeg, tower);
+  const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 16), tm(COL.white)); candle.position.set(TX - 0.85, FLOOR + 0.56, BZ); add(candle, tower);
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 10), mat(0xffc65a, { emissive: 0xffa21c, emissiveIntensity: 1.6 }));
-  flame.position.set(TX - 0.45, FLOOR + 0.64, BZ); add(flame, tower, { cast: false });
+  flame.position.set(TX - 0.85, FLOOR + 0.64, BZ); add(flame, tower, { cast: false });
 
   /* ---------- Giardino ---------- */
   const tree = (x, z, s = 1) => {
