@@ -63,7 +63,7 @@ async function openDoor(id) {
   try {
     const [data, mod] = await Promise.all([
       fetch('data/casa.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('dati'); return r.json(); }),
-      import('./casa3d.js?v=15')
+      import('./casa3d.js?v=17')
     ]);
     if (location.hash !== '#/porta/' + id) return;
     current = await mod.mountCasa(sceneEl, data, { onExit: () => { location.hash = '#/'; } });
