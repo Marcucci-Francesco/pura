@@ -210,10 +210,11 @@ export async function mountCasa(container, data, { onExit } = {}) {
     return add(m, o.parent || world, o);
   }
   // Muro dritto con aperture: {a, b, bottom, top, glass} misurate dall'inizio del muro
+  const doorTops = []; // si nascondono nella vista in sezione, così le porte restano passaggi aperti
   function wall(x1, z1, x2, z2, openings = []) {
     const alongX = z1 === z2;
     const len = alongX ? x2 - x1 : z2 - z1;
-    const piece = (s, e, y0, y1, m) => {
+    const piece = (s, e, y0, y1, m, top) => {
       if (e - s < 0.01 || y1 - y0 < 0.01) return;
       const c = (s + e) / 2;
       const [w, d] = alongX ? [e - s, WALL_T] : [WALL_T, e - s];
@@ -221,12 +222,13 @@ export async function mountCasa(container, data, { onExit } = {}) {
       const mesh = new THREE.Mesh(g, m || bumpMat('intonaco', (e - s) / 2.4, (y1 - y0) / 2.4, COL.wall, 0.95, 0.6));
       mesh.position.set(alongX ? x1 + c : x1, (y0 + y1) / 2, alongX ? z1 : z1 + c);
       add(mesh, walls, { cast: !m, receive: true });
+      if (top) doorTops.push(mesh);
     };
     let cur = 0;
     openings.sort((p, q) => p.a - q.a).forEach(o => {
       piece(cur, o.a, 0, WALL_H);
       piece(o.a, o.b, 0, o.bottom);
-      piece(o.a, o.b, o.top, WALL_H);
+      piece(o.a, o.b, o.top, WALL_H, null, o.bottom === 0);
       if (o.glass) piece(o.a, o.b, o.bottom, o.top, mat(COL.glass, { opacity: 0.32, rough: 0.05 }));
       cur = o.b;
     });
@@ -262,7 +264,8 @@ export async function mountCasa(container, data, { onExit } = {}) {
     fr(0.07, dh, WALL_T + 0.06, dx0 + 0.035, dh / 2, dz);
     fr(0.07, dh, WALL_T + 0.06, dx1 - 0.035, dh / 2, dz);
     fr(dw, 0.08, WALL_T + 0.06, (dx0 + dx1) / 2, dh - 0.04, dz);
-    const hinge = new THREE.Group(); hinge.position.set(dx0 + 0.07, 0, dz - 0.02); hinge.rotation.y = 1.15; walls.add(hinge);
+    doorTops.push(walls.children[walls.children.length - 1]);
+    const hinge = new THREE.Group(); hinge.position.set(dx0 + 0.07, 0, dz - 0.02); hinge.rotation.y = 1.15; walls.add(hinge); doorTops.push(hinge);
     const leafW = dw - 0.14;
     const doorM = new THREE.MeshStandardMaterial({ color: 0x6fa883, roughness: 0.55 });
     texMats.push(doorM);
@@ -304,7 +307,6 @@ export async function mountCasa(container, data, { onExit } = {}) {
 
   /* ---------- Ingresso ---------- */
   box(1.8, 0.02, 2.4, COL.rug, 0.5, 0.05, 2.2, { r: 0, cast: false });
-  box(1.1, 0.55, 0.35, COL.wood, -0.35, 0.3, 3.65);            // scarpiera
   cyl(0.03, 0.03, 1.7, COL.dark, 1.65, 0.85, 3.6, { seg: 10 }); // attaccapanni
   ball(0.16, COL.fabric, 1.65, 1.45, 3.6, { sy: 1.6 });
   cyl(0.17, 0.13, 0.32, COL.terracotta, -0.65, 0.18, 2.7);       // pianta
@@ -715,6 +717,8 @@ export async function mountCasa(container, data, { onExit } = {}) {
     const inside = !STOPS[stop].outside;
     wallScale += ((inside ? 0.36 : 1) - wallScale) * k1;
     walls.scale.y = wallScale;
+    const tall = wallScale > 0.85;
+    doorTops.forEach(m => { m.visible = tall; });
     roofOpacity += ((inside ? 0 : 1) - roofOpacity) * k2;
     roofMat.opacity = wallTopMat.opacity = roofOpacity;
     roof.visible = roofOpacity > 0.02;
