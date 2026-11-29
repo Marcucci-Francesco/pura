@@ -408,8 +408,21 @@ export async function mountCasa(container, data, { onExit } = {}) {
   tbox(hx - cur, TT - TB, WALL_T, tWall, TX + (cur + hx) / 2, (TB + TT) / 2, fz);
   tbox(TW + 0.3, 0.12, TD + 0.3, tTrim, TX, TT + 0.06, TZ);                // cornicione
   // tetto a padiglione (4 falde)
-  const pyr = new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2 * (TD + 0.5), 1.8, 4, 1), tRoof);
-  pyr.rotation.y = Math.PI / 4; pyr.scale.set((TW + 0.5) / (TD + 0.5), 1, 1); pyr.position.set(TX, TT + 0.12 + 0.9, TZ); add(pyr, tower);
+  {
+    // tetto a padiglione vero: 2 falde a trapezio (davanti/dietro) + 2 triangolari (lati) + colmo centrale
+    const ax = TW / 2 + 0.3, bz = TD / 2 + 0.3, rh = 1.8, rx = ax - bz, y0 = TT + 0.12;
+    const P = (x, y, z) => [TX + x, y0 + y, TZ + z];
+    const A = P(-ax, 0, bz), B = P(ax, 0, bz), C = P(ax, 0, -bz), D = P(-ax, 0, -bz), R1 = P(-rx, rh, 0), R2 = P(rx, rh, 0);
+    const tris = [A, B, R2, A, R2, R1,   // davanti
+                  C, D, R1, C, R1, R2,   // dietro
+                  B, C, R2,              // lato destro
+                  D, A, R1,              // lato sinistro
+                  A, D, C, A, C, B];     // sotto (chiude la vista dal basso)
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
+    g.computeVertexNormals();
+    add(new THREE.Mesh(g, tRoof), tower);
+  }
   // balconcino sporgente sul davanti
   const BW = 3.4, BD = 1.3, BZ = TZ + hz + BD / 2;
   tbox(BW, 0.12, BD, tm(0xe6e1d9, { rough: 0.6 }), TX, FLOOR - 0.06, BZ);
