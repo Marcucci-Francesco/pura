@@ -24,14 +24,14 @@ const WALL_H = 2.7, WALL_T = 0.16;
 
 // Tappe del tour: posizione della telecamera e punto guardato
 const STOPS = [
-  { room: 'esterno', pos: [15, 9.5, 19], target: [-1.5, 1.2, 0] },
+  { room: 'esterno', pos: [15, 10.5, 19], target: [-1.5, 1.8, 0], outside: true },
   { room: 'ingresso', pos: [0.6, 7.2, 10.4], target: [0.5, 0.3, 1.9] },
   { room: 'cucina', pos: [-3.4, 6.4, 8.6], target: [-3.5, 0.4, 1.9] },
   { room: 'bagno', pos: [4.3, 6.4, 8.4], target: [4.1, 0.4, 1.9] },
   { room: 'lavanderia', pos: [-11.5, 6.6, -1.6], target: [-4.0, 0.4, -2.1] },
   { room: 'camera', pos: [2.1, 7.0, 4.4], target: [2.1, 0.4, -2.1] },
-  { room: 'balcone', pos: [3.6, 5.2, -12.5], target: [3.6, 0.4, -5.2] },
-  { room: 'giardino', pos: [-10.8, 7.2, 13.5], target: [-11, 0.2, 2.2] }
+  { room: 'balcone', pos: [6.4, 8.3, 11.8], target: [0.4, 4.8, 1.3], outside: true },
+  { room: 'giardino', pos: [-10.8, 7.2, 13.5], target: [-11, 0.2, 2.2], outside: true }
 ];
 
 // Dove stanno i punti cliccabili (id delle zone in config/zones.json)
@@ -41,7 +41,7 @@ const ANCHORS = {
   wc: [2.75, 0.75, 0.45], doccia: [5.25, 1.3, 0.85], specchio: [2.35, 1.45, 2.9],
   lavatrice: [-5.35, 1.05, -3.35], ammorbidente: [-3.0, 1.45, -3.65],
   aria: [0.75, 0.95, -3.55], tessuti: [2.4, 0.75, -2.6], mobili: [5.4, 1.15, -3.55],
-  esterni: [2.4, 0.15, -5.6], zanzare: [3.6, 0.95, -5.4], vasi: [5.6, 0.8, -6.1],
+  esterni: [0.75, 4.66, 1.95], zanzare: [-0.05, 5.25, 1.6], vasi: [1.1, 5.15, 1.75],
   concimi: [-11.6, 0.6, 0.6], antiparassitari: [-10.2, 0.5, 5.3]
 };
 
@@ -254,7 +254,7 @@ export async function mountCasa(container, data, { onExit } = {}) {
 
   // muri esterni e interni
   wall(-6, 4, 6, 4, [win(1.4, 3.2), door(5.8, 6.95), win(9.2, 10.7)]);
-  wall(-6, -4, 6, -4, [win(1.2, 2.6), win(5, 6.6), { a: 10, b: 11.3, bottom: 0, top: 2.2, glass: true }]);
+  wall(-6, -4, 6, -4, [win(1.2, 2.6), win(5, 6.6), win(10, 11.3)]);
   wall(-6, -4, -6, 4, [win(5, 6.6)]);
   wall(6, -4, 6, 4, [win(1, 2.5), win(5.4, 6.4)]);
   wall(-1, 0, -1, 4, [door(1.2, 2.3)]);
@@ -363,23 +363,63 @@ export async function mountCasa(container, data, { onExit } = {}) {
   [0.2, 0.45, 0.7].forEach(y => box(1.1, 0.01, 0.01, COL.woodDark, 5.4, y, -3.4, { r: 0 }));
   box(2.4, 0.02, 1.6, COL.rug, 2.4, 0.05, -0.95, { r: 0, cast: false });
 
-  /* ---------- Balcone (terrazzo dietro la camera) ---------- */
-  box(5.4, 0.3, 2.6, 0, 3.5, -0.15, -5.3, { r: 0.03, m: tileMat(3.4, 1.6, 0xd9d3ca, 0.7) });
-  const rail = mat(COL.white);
-  for (let x = 0.9; x <= 6.15; x += 0.75) box(0.05, 0.95, 0.05, 0, x, 0.48, -6.55, { m: rail, r: 0.01 });
-  for (let z = -6.55; z <= -4.1; z += 0.75) { box(0.05, 0.95, 0.05, 0, 6.15, 0.48, z, { m: rail, r: 0.01 }); box(0.05, 0.95, 0.05, 0, 0.85, 0.48, z, { m: rail, r: 0.01 }); }
-  box(5.35, 0.05, 0.07, 0, 3.5, 0.97, -6.55, { m: rail, r: 0.01 });
-  box(0.07, 0.05, 2.5, 0, 6.15, 0.97, -5.3, { m: rail, r: 0.01 });
-  box(0.07, 0.05, 2.5, 0, 0.85, 0.97, -5.3, { m: rail, r: 0.01 });
-  box(5.3, 0.8, 0.02, COL.glass, 3.5, 0.5, -6.55, { m: mat(COL.glass, { opacity: 0.22, rough: 0.05 }), cast: false });
-  cyl(0.32, 0.32, 0.04, COL.white, 3.6, 0.72, -5.4); cyl(0.03, 0.03, 0.7, COL.mid, 3.6, 0.36, -5.4, { seg: 8 }); // tavolino
-  cyl(0.06, 0.06, 0.1, COL.white, 3.6, 0.79, -5.4);                                                                 // candela citronella
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 10), mat(0xffc65a, { emissive: 0xffa21c, emissiveIntensity: 1.6 })); flame.position.set(3.6, 0.88, -5.4); add(flame, world, { cast: false });
-  [2.85, 4.35].forEach(x => { box(0.5, 0.05, 0.5, COL.wood, x, 0.45, -5.4); box(0.5, 0.45, 0.05, COL.wood, x, 0.7, -5.4 + (x < 3.6 ? 0 : 0) - 0.23); });
-  [[5.6, -6.1], [5.05, -6.15], [1.4, -6.1]].forEach(([x, z], i) => {
-    cyl(0.2, 0.15, 0.34, COL.terracotta, x, 0.17, z);
-    ball(0.26 + i * 0.04, i % 2 ? COL.leaf2 : COL.leaf, x, 0.55, z, { ico: true, flat: true });
+  /* ---------- Torretta con balconcino (stile americano, al centro del tetto) ---------- */
+  const tower = new THREE.Group(); world.add(tower);
+  const towerMats = [];
+  const tm = (color, o = {}) => {
+    const m = o.bump ? bumpMat('intonaco', o.bump[0], o.bump[1], color, 0.95, 0.6) : new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.8, metalness: o.metal ?? 0 });
+    m.transparent = true; towerMats.push(m); if (!o.bump) texMats.push(m);
+    return m;
+  };
+  const TX = 0.4, TZ = 0, TS = 2.2, TB = WALL_H, TT = 6.5, FLOOR = 4.6; // centro, lato, base, cima, piano del balconcino
+  const tWall = tm(COL.wall, { bump: [1, 1.6] }), tTrim = tm(COL.white), tGlass = tm(COL.glass, { rough: 0.05 }), tRoof = tm(COL.roof, { rough: 0.75 });
+  tGlass.userData.maxOpacity = 0.32;
+  const tbox = (w, h, d, m, x, y, z, cast = true) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.position.set(x, y, z); return add(mesh, tower, { cast, receive: true }); };
+  const half = TS / 2;
+  // muri: dietro e lati con finestre, davanti con portafinestra sul balconcino
+  tbox(TS, TT - TB, WALL_T, tWall, TX, (TB + TT) / 2, TZ - half);
+  [-1, 1].forEach(sx => {
+    const x = TX + sx * half;
+    tbox(WALL_T, 5.0 - TB, TS, tWall, x, (TB + 5.0) / 2, TZ);
+    tbox(WALL_T, TT - 6.0, TS, tWall, x, (6.0 + TT) / 2, TZ);
+    tbox(WALL_T, 1.0, (TS - 0.9) / 2, tWall, x, 5.5, TZ - half + (TS - 0.9) / 4);
+    tbox(WALL_T, 1.0, (TS - 0.9) / 2, tWall, x, 5.5, TZ + half - (TS - 0.9) / 4);
+    tbox(0.02, 1.0, 0.9, tGlass, x + sx * 0.01, 5.5, TZ, false);
+    tbox(0.06, 0.06, 1.0, tTrim, x + sx * 0.04, 4.98, TZ);
   });
+  tbox((TS - 0.95) / 2, TT - TB, WALL_T, tWall, TX - half + (TS - 0.95) / 4, (TB + TT) / 2, TZ + half);
+  tbox((TS - 0.95) / 2, TT - TB, WALL_T, tWall, TX + half - (TS - 0.95) / 4, (TB + TT) / 2, TZ + half);
+  tbox(0.95, FLOOR - TB, WALL_T, tWall, TX, (TB + FLOOR) / 2, TZ + half);
+  tbox(0.95, TT - 6.25, WALL_T, tWall, TX, (6.25 + TT) / 2, TZ + half);
+  tbox(0.95, 6.25 - FLOOR, 0.02, tGlass, TX, (FLOOR + 6.25) / 2, TZ + half + 0.02, false);
+  tbox(TS + 0.3, 0.12, TS + 0.3, tTrim, TX, TT + 0.06, TZ);                // cornicione
+  const pyr = new THREE.Mesh(new THREE.ConeGeometry(TS * 0.86, 1.5, 4, 1), tRoof);
+  pyr.rotation.y = Math.PI / 4; pyr.position.set(TX, TT + 0.12 + 0.75, TZ); add(pyr, tower);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), tTrim); tip.position.set(TX, TT + 1.68, TZ); add(tip, tower);
+  // balconcino sporgente sul davanti
+  const BW = 2.0, BD = 1.0, BZ = TZ + half + BD / 2;
+  tbox(BW, 0.12, BD, tm(0xe6e1d9, { rough: 0.6 }), TX, FLOOR - 0.06, BZ);
+  [-0.7, 0.7].forEach(dx => {                                           // mensole sotto
+    const br = tbox(0.08, 0.5, 0.08, tTrim, TX + dx, FLOOR - 0.35, TZ + half + 0.35);
+    br.rotation.x = -0.6;
+  });
+  const railM = tm(COL.white);
+  for (let dx = -BW / 2; dx <= BW / 2 + 0.01; dx += 0.4) tbox(0.04, 0.9, 0.04, railM, TX + dx, FLOOR + 0.45, BZ + BD / 2);
+  [-1, 1].forEach(sx => { for (let dz = 0; dz <= BD; dz += 0.5) tbox(0.04, 0.9, 0.04, railM, TX + sx * BW / 2, FLOOR + 0.45, TZ + half + dz); });
+  tbox(BW + 0.05, 0.05, 0.06, railM, TX, FLOOR + 0.92, BZ + BD / 2);
+  [-1, 1].forEach(sx => tbox(0.06, 0.05, BD, railM, TX + sx * BW / 2, FLOOR + 0.92, BZ));
+  tbox(BW, 0.7, 0.02, tGlass, TX, FLOOR + 0.45, BZ + BD / 2 - 0.02, false);
+  // vasi, tavolino e candela alla citronella
+  const potM = tm(COL.terracotta), leafA = tm(COL.leaf, { rough: 0.9 }), leafB = tm(COL.leaf2, { rough: 0.9 });
+  [[TX + 0.7, BZ + 0.2, leafA], [TX + 0.25, BZ + 0.28, leafB]].forEach(([x, z, lm], i) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.1, 0.24, 20), potM); pot.position.set(x, FLOOR + 0.12, z); add(pot, tower);
+    const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19 + i * 0.03, 1), lm); pl.material.flatShading = true; pl.position.set(x, FLOOR + 0.4, z); add(pl, tower);
+  });
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 24), tm(COL.white)); tableTop.position.set(TX - 0.45, FLOOR + 0.5, BZ); add(tableTop, tower);
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), tm(COL.mid)); tableLeg.position.set(TX - 0.45, FLOOR + 0.25, BZ); add(tableLeg, tower);
+  const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 16), tm(COL.white)); candle.position.set(TX - 0.45, FLOOR + 0.56, BZ); add(candle, tower);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 10), mat(0xffc65a, { emissive: 0xffa21c, emissiveIntensity: 1.6 }));
+  flame.position.set(TX - 0.45, FLOOR + 0.64, BZ); add(flame, tower, { cast: false });
 
   /* ---------- Giardino ---------- */
   const tree = (x, z, s = 1) => {
@@ -559,12 +599,14 @@ export async function mountCasa(container, data, { onExit } = {}) {
     controls.enabled = !tween;
     controls.update();
     // fuori: casa intera; dentro: tetto via e muri a mezza altezza
-    const inside = stop > 0;
+    const inside = !STOPS[stop].outside;
     wallScale += ((inside ? 0.36 : 1) - wallScale) * k1;
     walls.scale.y = wallScale;
     roofOpacity += ((inside ? 0 : 1) - roofOpacity) * k2;
     roofMat.opacity = wallTopMat.opacity = roofOpacity;
     roof.visible = roofOpacity > 0.02;
+    tower.visible = roof.visible;
+    towerMats.forEach(m => { m.opacity = roofOpacity * (m.userData.maxOpacity ?? 1); m.depthWrite = roofOpacity > 0.98; });
     flame.scale.y = 1 + Math.sin(now / 140) * 0.12;
     if (composer) composer.render(); else renderer.render(scene, camera);
     // punti cliccabili della stanza corrente
