@@ -1,5 +1,5 @@
 /* Pura · Porta Corpo: figura intera tipo manichino d'artista. */
-import { buildBody } from './figura.js?v=7';
+import { buildBody } from './figura.js?v=8';
 export const corpo = {
   id: 'corpo', title: 'Corpo', loading: 'Preparo il corpo…', enterLabel: 'Inizia',
   background: 0xedf1ea, shadow: 7, sun: [9, 6, 5], env: 0.45, polar: [0.15, 0.6], zoom: [2.5, 16],

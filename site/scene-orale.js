@@ -1,5 +1,5 @@
 /* Pura · Porta Igiene orale: bocca in grande con denti e gengive, spazzolino, filo e collutorio. */
-import { buildMouth } from './figura.js?v=7';
+import { buildMouth } from './figura.js?v=8';
 export const orale = {
   id: 'orale', title: 'Igiene orale', loading: 'Preparo la bocca…', enterLabel: 'Inizia',
   background: 0xeaf2f2, shadow: 6, sun: [9, 6, 5], env: 0.45, polar: [0.12, 0.55], zoom: [2.5, 16],

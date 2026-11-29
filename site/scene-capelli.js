@@ -1,10 +1,10 @@
 /* Pura · Porta Capelli: busto con capelli lunghi scolpiti, vista anche da dietro. */
-import { buildHead, buildHair } from './figura.js?v=7';
+import { buildHead, buildHair } from './figura.js?v=8';
 export const capelli = {
   id: 'capelli', title: 'Capelli', loading: 'Preparo i capelli…', enterLabel: 'Inizia',
   background: 0xeff0f3, shadow: 6, sun: [9, 6, 5], env: 0.45, polar: [0.12, 0.62], zoom: [2.4, 14],
   build(K) {
-    buildHead(K);
+    buildHead(K, { ears: false });   // i capelli sciolti coprono le orecchie
     buildHair(K, { style: 'long', color: 0x8a6448 });
     const floor = new K.THREE.Mesh(new K.THREE.CircleGeometry(30, 64), K.mat(0xe6e7eb, { rough: 1 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -3.33; K.add(floor, K.world, { cast: false });

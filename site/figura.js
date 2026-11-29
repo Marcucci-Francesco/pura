@@ -15,15 +15,17 @@ function faceRadius(x, y, z) {
   r += 0.07 * f * (G(x, y, -0.1, -0.22, 0.05, 0.04) + G(x, y, 0.1, -0.22, 0.05, 0.04));   // narici
   r += f * (0.09 * G(x, y, 0, -0.42, 0.16, 0.035) + 0.1 * G(x, y, 0, -0.5, 0.14, 0.042)); // labbra
   r -= 0.04 * f * G(x, y, 0, -0.46, 0.17, 0.012);                                        // rima della bocca
-  r += 0.09 * f * G(x, y, 0, -0.72, 0.14, 0.08);                                          // mento
+  r += 0.17 * f * G(x, y, 0, -0.76, 0.16, 0.09);                                          // mento pronunciato
+  const fs = Math.max(0, z) ** 0.6;
+  r += 0.07 * fs * (G(x, y, -0.62, -0.52, 0.14, 0.16) + G(x, y, 0.62, -0.52, 0.14, 0.16));  // angoli della mandibola
   r += 0.035 * f * (G(x, y, -0.5, -0.08, 0.12, 0.1) + G(x, y, 0.5, -0.08, 0.12, 0.1));    // zigomi
   return r;
 }
 // Da punto della sfera deformata a punto della testa (proporzioni e mandibola)
 function shape(px, py, pz) {
-  if (py < 0) { const t = Math.min(1, -py); px *= 1 - 0.3 * t ** 1.4; pz *= 1 - 0.1 * t; }
+  if (py < 0) { const t = Math.min(1, -py); px *= 1 - 0.2 * t ** 1.8; pz *= 1 - 0.06 * t; }
   if (pz < 0) pz *= 1.08;
-  return [px * 0.86, py * 1.16, pz * 0.98];
+  return [px * 0.9, py * 1.1, pz * 0.98];
 }
 
 /** Punto sulla superficie del viso, per posizionare i punti cliccabili. x, y = coordinate sul volto (-1..1). */
@@ -35,7 +37,7 @@ export function facePoint(x, y, lift = 0.04, at = [0, 0, 0]) {
 }
 
 /** Testa a busto. makeup = colori del trucco dipinti sulla scultura. */
-export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true } = {}) {
+export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true, ears = true } = {}) {
   const { THREE, add } = K;
   const group = new THREE.Group(); group.position.set(...at); K.world.add(group);
   const g = new THREE.SphereGeometry(1, 128, 96);
@@ -66,7 +68,7 @@ export function buildHead(K, { at = [0, 0, 0], makeup = false, bust = true } = {
   K.texMats.push(skin);
   add(new THREE.Mesh(g, skin), group);
   const plain = K.mat(SKIN, { rough: 0.55 });
-  [-1, 1].forEach(s => {                                            // orecchie
+  if (ears) [-1, 1].forEach(s => {                                  // orecchie
     const e = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), plain);
     e.scale.set(0.09, 0.26, 0.17); e.position.set(s * 0.8, 0.02, -0.06); e.rotation.y = s * 0.25; add(e, group);
   });
@@ -96,10 +98,10 @@ export function buildHair(K, { at = [0, 0, 0], style = 'bun', color = 0x7a5a45 }
     const lon = Math.atan2(v.x, v.z), groove = 0.014 * Math.sin(lon * 34 + v.y * 3);
     if (long) {
       // capelli lunghi: dalla fronte scendono ai lati e dietro fino alle spalle, come una tenda continua
-      const hang = sm(0.55, 1.25, th);                         // 0 sul viso, 1 ai lati e dietro
-      const hairline = 0.52 - 0.3 * L - 0.9 * B;
+      const hang = sm(0.5, 1.05, th);                          // 0 sul viso, 1 ai lati e dietro
+      const hairline = 0.52 - 0.62 * L - 0.9 * B;              // scende sulle tempie, nessuno stacco all'orecchio
       const top = sm(-0.03, 0.09, v.y - hairline);              // calotta sopra l'attaccatura
-      const curtain = hang * sm(0.15, -0.05, v.y);              // parte che pende (sotto l'equatore)
+      const curtain = hang * sm(0.25, 0.0, v.y);               // parte che pende (si sovrappone alla calotta: niente buchi)
       const m = Math.max(top, curtain);
       if (v.y < 0 && hang > 0.01) {
         const hz = Math.hypot(v.x, v.z) || 1, rr = (1.07 + groove + 0.06 * (-v.y) - 0.12 * Math.max(0, -v.y - 0.75)) * (0.8 + 0.2 * m);
@@ -114,8 +116,8 @@ export function buildHair(K, { at = [0, 0, 0], style = 'bun', color = 0x7a5a45 }
         p.setXYZ(i, ...shape(v.x * r, v.y * r, v.z * r));
       }
     } else {
-      const hairline = 0.52 - 0.34 * L - 0.56 * B;              // fronte alta, tempie, sopra l'orecchio, nuca
-      const m = sm(-0.03, 0.09, v.y - hairline);
+      const hairline = 0.52 - 0.4 * L - 0.58 * B;               // fronte alta, tempie, sopra l'orecchio, nuca
+      const m = sm(-0.06, 0.12, v.y - hairline);
       const r = 0.8 + m * (0.265 + groove + 0.03 * Math.max(0, v.y));
       p.setXYZ(i, ...shape(v.x * r, v.y * r, v.z * r));
     }
